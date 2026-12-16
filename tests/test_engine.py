@@ -90,7 +90,9 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
             event = await self.db.get_event(eid)
             self.assertEqual(event["state"]["round"], rnd)
             good, bad = q["answer"], (q["answer"] + 1) % len(q["choices"])
-            await self.engine.handle_component(self.interaction(1), eid, "answer", f"{rnd}-{good}")
+            first = self.interaction(1)
+            await self.engine.handle_component(first, eid, "answer", f"{rnd}-{good}")
+            self.assertIsNone(first.last)  # réponse acceptée sans message
             again = self.interaction(1)
             await self.engine.handle_component(again, eid, "answer", f"{rnd}-{bad}")
             self.assertIn("déjà répondu", again.last)
@@ -142,7 +144,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
             event = await self.db.get_event(eid)
             self.assertEqual((event["state"]["round"], event["state"]["phase"]), (rnd, "question"))
             # Joueur 1 vise juste, joueur 2 est plus loin.
-            self.assertIn("enregistrée", (await self.guess(eid, 1, rnd, item["price"] + 1)).last)
+            self.assertIsNone((await self.guess(eid, 1, rnd, item["price"] + 1)).last)  # pas de confirmation
             await self.guess(eid, 2, rnd, item["price"] * 2 + 10)
             self.assertIn("déjà proposé", (await self.guess(eid, 1, rnd, 5)).last)
             if rnd:  # un bouton d'un objet précédent n'est plus accepté

@@ -11,7 +11,6 @@ from games.base import NOT_REGISTERED, TOO_LATE, Game, GameContext, GameResult, 
 from ui import AnimButton, medal, progress_bar, send_ephemeral
 from utils import discord_ts
 
-LETTERS = "ABCD"
 LETTER_EMOJIS = ["🇦", "🇧", "🇨", "🇩"]
 _rng = random.SystemRandom()
 
@@ -188,8 +187,7 @@ class QuizGame(Game):
             return
         if not await ctx.db.add_submission(ctx.event_id, uid, rnd, str(choice), ctx.now):
             await send_ephemeral(interaction, "Tu as déjà répondu à cette question : une seule réponse est acceptée.")
-            return
-        await send_ephemeral(interaction, f"Réponse **{LETTERS[choice]}** enregistrée. Correction à la fin du chrono.")
+        # Réponse acceptée : aucune confirmation (le clic est déjà acquitté en silence par le moteur).
 
     async def on_deadline(self, ctx: GameContext) -> GameResult | None:
         rnd = ctx.state["round"]

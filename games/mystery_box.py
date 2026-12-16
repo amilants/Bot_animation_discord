@@ -114,11 +114,7 @@ class MysteryBoxGame(Game):
             existing = await ctx.db.get_submission(ctx.event_id, uid, 0)
             chosen = int(existing["answer"]) + 1 if existing else "?"
             await send_ephemeral(interaction, f"Tu as déjà choisi la **boîte {chosen}**. Un seul choix possible !")
-            return
-        await send_ephemeral(
-            interaction,
-            f"🎁 Tu as choisi la **boîte {int(arg) + 1}**. Ouverture {discord_ts(ctx.state['deadline'], 'R')}…",
-        )
+        # Choix accepté : aucune confirmation.
 
     async def on_deadline(self, ctx: GameContext) -> GameResult | None:
         boxes = ctx.state["boxes"]

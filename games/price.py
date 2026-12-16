@@ -252,13 +252,7 @@ class PriceGame(Game):
             return
         if not await ctx.db.add_submission(ctx.event_id, interaction.user.id, rnd, str(value), ctx.now):
             await send_ephemeral(interaction, "Tu as déjà proposé une estimation pour cet objet.")
-            return
-        unit = ctx.state["items"][rnd].get("unit", DEFAULT_UNIT)
-        await send_ephemeral(
-            interaction,
-            f"🔒 Estimation de **{format_amount(value)} {unit}** enregistrée en secret.\n"
-            f"Révélation {discord_ts(ctx.state['deadline'], 'R')}… croise les doigts 🤞",
-        )
+        # Estimation acceptée : aucune confirmation (le formulaire se ferme simplement).
 
     async def on_deadline(self, ctx: GameContext) -> GameResult | None:
         rnd = ctx.state["round"]

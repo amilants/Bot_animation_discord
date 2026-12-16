@@ -36,7 +36,7 @@ Les commandes `/mission`, `/preuve` et `/validation` du cahier des charges arriv
 | `/recompenses` | La liste de tes gains et leur statut de versement. |
 | `/animation lancer` | Lancer toi-même une animation (voir [section 4](#4-lancer-et-gérer-une-animation)). |
 
-Les réponses du bot qui ne concernent que toi (inscription, réponse enregistrée, profil…) sont
+Les réponses du bot qui ne concernent que toi (inscription, profil, erreurs…) sont
 **éphémères** : toi seul·e les vois, avec la mention « Seul·e vous pouvez voir ceci ».
 Pas besoin d'ouvrir tes messages privés.
 
@@ -75,8 +75,9 @@ l'a confirmée. Une partie annulée ne rapporte ni XP ni récompense.
 ### ❓ Quiz
 
 - **10 questions** à choix multiples (4 réponses), **20 secondes** par question par défaut.
-- Chaque question s'affiche avec des boutons **A, B, C, D**. Tu cliques sur ta réponse : le bot
-  confirme « Réponse B enregistrée », sans dire si c'est juste.
+- Chaque question s'affiche avec des boutons **A, B, C, D**. Tu cliques sur ta réponse : elle est
+  enregistrée **sans message de confirmation**. Le bot ne t'écrit que si ta réponse est refusée
+  (déjà répondu, trop tard, pas inscrit).
 - **Une seule réponse par question**, impossible de changer d'avis.
 - À la fin du chrono, la bonne réponse s'affiche en vert, avec le nombre de bonnes réponses.
   Une pause de 5 secondes précède la question suivante.
@@ -92,7 +93,8 @@ déjà posées : il pioche d'abord parmi les questions jamais vues, puis parmi l
 
 - Une partie compte **5 objets** (montre en or, yacht, pizza…), présentés **l'un après l'autre**.
 - Pour chaque objet, tu as **15 secondes** : clique sur **✍️ Proposer mon estimation**, une petite
-  fenêtre s'ouvre, tape un nombre (`12500`, `12 500` ou `12.500` sont acceptés) et valide. Sois rapide !
+  fenêtre s'ouvre, tape un nombre (`12500`, `12 500` ou `12.500` sont acceptés) et valide : la fenêtre
+  se ferme, sans message de confirmation. Sois rapide !
 - **Une seule estimation par objet**, et personne ne voit celles des autres.
 - À la fin du chrono, le **vrai prix** est révélé avec le **podium de la manche**, puis l'objet suivant
   arrive environ 6 secondes plus tard.
