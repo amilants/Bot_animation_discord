@@ -1,0 +1,18 @@
+# Service systemd : lance le bot au démarrage du serveur et le relance s'il plante.
+# Installation (sur le VPS, en root) :
+#   cp /home/botrp/bot/deploy/botrp.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now botrp
+[Unit]
+Description=Bot Discord d'animations RP
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=botrp
+WorkingDirectory=/home/botrp/bot
+ExecStart=/home/botrp/bot/.venv/bin/python main.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

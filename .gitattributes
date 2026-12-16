@@ -1,0 +1,8 @@
+# Fins de ligne Unix dans le dépôt (le bot peut tourner sur un serveur Linux)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.gif binary
+*.sqlite3 binary

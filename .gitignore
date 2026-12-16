@@ -1,0 +1,25 @@
+# Secrets : ne JAMAIS publier
+.env
+.env.*
+!.env.example
+
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Base de données et sauvegardes (propres à chaque installation)
+data/*.sqlite3
+data/*.sqlite3-*
+data/backups/
+*.sqlite3
+*.db
+
+# Éditeurs et système
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store

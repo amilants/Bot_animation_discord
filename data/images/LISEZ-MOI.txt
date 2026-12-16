@@ -1,0 +1,3 @@
+Dépose ici tes propres photos pour le Juste prix (formats .png, .jpg, .gif ou .webp).
+Puis, dans data/price_items.json, ajoute "image": "nom-du-fichier.png" à l'objet concerné.
+Voir le guide des jeux, section « Personnaliser le contenu ».
