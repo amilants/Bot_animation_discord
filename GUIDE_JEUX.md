@@ -214,6 +214,19 @@ invite les membres à **lancer une partie** : une phrase d'accroche, les jeux di
 - `INVITE_INTERVAL_HOURS = 4` : l'intervalle, en heures ;
 - `INVITES_ENABLED = False` : pour couper complètement ces messages.
 
+### Sauvegarder les données : `/sauvegarde`
+
+*(organisateurs)* Fait immédiatement une copie de la base (scores, XP, parties, réglages) et te
+l'envoie **en privé** sous forme de fichier `.sqlite3`. Télécharge-le et garde-le sur ton PC : si
+l'hébergement perd ses données, c'est ce fichier qui permet de tout récupérer.
+
+- En plus, le bot se sauvegarde **tout seul toutes les 2 heures** et garde les copies **30 jours**
+  dans `data/backups/` sur l'hébergement.
+- Option `fichier: False` : faire la copie sur l'hébergement sans recevoir le fichier.
+- Une sauvegarde par minute au maximum.
+- Si le bot est présent sur plusieurs serveurs, le fichier n'est pas envoyé (il contient les
+  données de tous les serveurs) ; la copie est quand même faite sur l'hébergement.
+
 ### Vider un salon : `/nettoyer`
 
 Supprime les messages d'un salon, par exemple pour repartir à zéro dans #vos-jeux.

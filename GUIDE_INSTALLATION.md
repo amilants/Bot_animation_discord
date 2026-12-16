@@ -319,10 +319,14 @@ Le script récupère le nouveau code, met à jour les dépendances et redémarre
 ## Étape 6 : Sauvegardes et sécurité
 
 - Toutes les données (scores, parties, récompenses) sont dans **`data/bot.sqlite3`**.
-- Le bot crée automatiquement une copie par jour dans **`data/backups/`** et garde les 7 dernières.
-- De temps en temps, **télécharge une sauvegarde sur ton PC** (WinSCP ou panneau de l'hébergeur) :
-  si le serveur disparaît, ta copie locale te sauve.
-- Pour restaurer : arrête le bot, remplace `data/bot.sqlite3` par une sauvegarde, puis redémarre.
+- Le bot crée automatiquement une copie **toutes les 2 heures** (et à chaque démarrage) dans
+  **`data/backups/`**, et supprime celles de **plus de 30 jours**. Inutile de compter sur l'hébergeur.
+  Fréquence et durée se changent dans `config.py` (`BACKUP_INTERVAL_HOURS`, `BACKUP_RETENTION_DAYS`).
+- Ces copies restent sur le même hébergement que le bot. Pour te protéger si l'hébergement perd ses
+  données, un organisateur tape régulièrement **`/sauvegarde`** dans Discord : le bot fait une copie
+  immédiate et l'envoie en privé, à télécharger sur ton PC.
+- Pour restaurer : arrête le bot, remplace `data/bot.sqlite3` par une sauvegarde (renomme-la
+  `bot.sqlite3`), supprime `bot.sqlite3-wal` et `bot.sqlite3-shm` s'ils existent, puis redémarre.
 - Les parties en cours **survivent aux redémarrages** : le bot reprend là où il en était.
 - Ne donne jamais le fichier `.env` à quelqu'un, même à un « développeur » qui propose de t'aider.
 

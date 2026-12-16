@@ -34,9 +34,12 @@ REWARDS_ENABLED = False
 INVITES_ENABLED = True
 INVITE_INTERVAL_HOURS = 4
 
-# Sauvegardes automatiques de la base SQLite.
-BACKUP_INTERVAL_HOURS = 24
-BACKUP_KEEP = 7
+# Sauvegardes automatiques de la base SQLite (dossier data/backups/).
+# Une copie toutes les BACKUP_INTERVAL_HOURS heures (et une à chaque démarrage du bot) ;
+# les copies plus vieilles que BACKUP_RETENTION_DAYS jours sont supprimées automatiquement.
+# /sauvegarde permet aussi aux organisateurs d'en faire une à la demande et de la télécharger.
+BACKUP_INTERVAL_HOURS = 2
+BACKUP_RETENTION_DAYS = 30
 
 
 @dataclass(frozen=True)

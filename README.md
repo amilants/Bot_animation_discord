@@ -35,6 +35,7 @@ Rien n'a encore été testé sur un vrai serveur Discord : la suite de tests sim
 
 ```text
 main.py              Démarrage, synchronisation des commandes, boucle d'échéances, sauvegardes
+backups.py           Sauvegardes SQLite : création, rétention (30 jours), liste
 config.py            Variables d'environnement et barème (XP, sauvegardes)
 database.py          SQLite : migrations (PRAGMA user_version), transactions, requêtes
 permissions.py       Contrôle organisateur / administrateur
@@ -43,7 +44,7 @@ utils.py             Fuseaux horaires, formats
 games/engine.py      Cycle de vie : registration → running → finished | cancelled
 games/base.py        Interface d'un jeu (start, on_deadline, on_action, on_cancel)
 games/quiz.py, price.py, mystery_box.py
-cogs/                Commandes slash : admin, games, leaderboard, rewards
+cogs/                Commandes slash : admin, backup, games, leaderboard, rewards
 data/                Contenus modifiables (questions, objets, boîtes) et base SQLite
 tests/               Tests unitaires et parties simulées
 ```

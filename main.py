@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
@@ -11,13 +9,14 @@ from discord.ext import commands, tasks
 from config import (
     BACKUP_DIR,
     BACKUP_INTERVAL_HOURS,
-    BACKUP_KEEP,
+    BACKUP_RETENTION_DAYS,
     DATA_DIR,
     INVITES_ENABLED,
     REWARDS_ENABLED,
     Settings,
     load_settings,
 )
+from backups import create_backup
 from database import Database
 from games import build_registry
 from games.engine import Engine
@@ -26,7 +25,7 @@ from ui import AnimButton, send_ephemeral
 log = logging.getLogger("bot")
 
 EXTENSIONS = (
-    ("cogs.admin", "cogs.games", "cogs.leaderboard", "cogs.moderation")
+    ("cogs.admin", "cogs.backup", "cogs.games", "cogs.leaderboard", "cogs.moderation")
     + (("cogs.rewards",) if REWARDS_ENABLED else ())  # /recompenses et /recompense masquées si désactivées
     + (("cogs.invites",) if INVITES_ENABLED else ())  # message automatique invitant à jouer
 )
@@ -75,18 +74,16 @@ class AnimationBot(commands.Bot):
 
     @tasks.loop(hours=BACKUP_INTERVAL_HOURS)
     async def backups(self) -> None:
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         try:
-            await self.db.backup(BACKUP_DIR / f"bot-{stamp}.sqlite3")
-            for old in sorted(BACKUP_DIR.glob("bot-*.sqlite3"))[:-BACKUP_KEEP]:
-                old.unlink(missing_ok=True)
-            log.info("Sauvegarde de la base effectuée.")
+            await create_backup(self.db, BACKUP_DIR, BACKUP_RETENTION_DAYS)
         except Exception:
             log.exception("Sauvegarde impossible")
 
     async def on_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
         if isinstance(error, app_commands.NoPrivateMessage):
             message = "Cette commande s'utilise sur un serveur."
+        elif isinstance(error, app_commands.CommandOnCooldown):
+            message = f"⏳ Doucement ! Réessaie dans {error.retry_after:.0f} s."
         elif isinstance(error, app_commands.CheckFailure):
             message = "Tu n'as pas la permission d'utiliser cette commande."
         else:
