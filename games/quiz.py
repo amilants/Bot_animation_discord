@@ -16,6 +16,19 @@ LETTER_EMOJIS = ["🇦", "🇧", "🇨", "🇩"]
 _rng = random.SystemRandom()
 
 
+def pick_least_recent(items: list[dict], last_used: dict[str, float], count: int,
+                      rng: random.Random = _rng) -> list[dict]:
+    """Choisit d'abord les questions jamais posées, puis celles posées il y a le plus longtemps.
+
+    Le hasard départage les questions à égalité : l'ordre reste imprévisible, mais une question
+    ne revient qu'une fois toutes les autres posées.
+    """
+    ranked = sorted(items, key=lambda q: (last_used.get(q["id"], float("-inf")), rng.random()))
+    chosen = ranked[:count]
+    rng.shuffle(chosen)
+    return chosen
+
+
 def load_questions(path: Path) -> list[dict]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     seen: set[str] = set()
@@ -133,7 +146,10 @@ class QuizGame(Game):
 
     # ----------------------------------------------------------------- jeu
     async def start(self, ctx: GameContext) -> GameResult | None:
-        chosen = _rng.sample(self.questions, ctx.config["rounds"])
+        guild_id = int(ctx.event["guild_id"])
+        last_used = await ctx.db.content_last_used(guild_id, self.key)
+        chosen = pick_least_recent(self.questions, last_used, ctx.config["rounds"])
+        await ctx.db.mark_content_used(guild_id, self.key, [q["id"] for q in chosen], ctx.now)
         ctx.state.update(questions=chosen, round=0, round_started={})
         await self._post_question(ctx)
         return None

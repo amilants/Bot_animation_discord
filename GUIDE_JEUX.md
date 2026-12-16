@@ -84,7 +84,9 @@ l'a confirmée. Une partie annulée ne rapporte ni XP ni récompense.
   l'emporte (une question sans réponse compte pour 20 s).
 - Pas de vainqueur si personne n'a trouvé une seule réponse.
 
-*Les questions sont dans `data/questions.json` ; il y en a 30, tirées au hasard à chaque partie.*
+*Il y a **100 questions**, dans `data/questions.json`. Le bot retient, pour chaque serveur, celles
+déjà posées : il pioche d'abord parmi les questions jamais vues, puis parmi les plus anciennes. Avec
+10 questions par partie, une question ne revient donc qu'**après 10 parties**. L'ordre reste aléatoire.*
 
 ### 💰 Juste prix
 
@@ -256,12 +258,19 @@ Supprime les messages d'un salon, par exemple pour repartir à zéro dans #vos-j
 Tu peux modifier les fichiers du dossier `data/` avec VS Code, puis **redémarrer le bot**.
 Garde bien la ponctuation (guillemets, virgules, crochets). En cas d'erreur de syntaxe, le bot refuse de démarrer et indique la ligne fautive.
 
-**Ajouter une question de quiz** (`data/questions.json`) : ajoute une ligne avant le `]` final,
-et n'oublie pas la virgule à la fin de la ligne précédente :
+**Ajouter une question de quiz** (`data/questions.json`) : ajoute un bloc avant le `]` final,
+et n'oublie pas la virgule après le `}` du bloc précédent :
 
 ```json
-{"id": "q031", "question": "Quelle est la capitale de la Belgique ?", "choices": ["Liège", "Bruxelles", "Namur", "Gand"], "answer": 1}
+  {
+    "id": "q101",
+    "question": "Quelle est la capitale de la Belgique ?",
+    "choices": ["Liège", "Bruxelles", "Namur", "Gand"],
+    "answer": 1
+  }
 ```
+
+Une nouvelle question n'a jamais été posée : elle sortira donc dans les toutes prochaines parties.
 
 - `id` : unique, jamais réutilisé ;
 - `choices` : 2 à 4 réponses ;

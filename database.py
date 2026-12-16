@@ -134,6 +134,16 @@ MIGRATIONS: list[str] = [
     ALTER TABLE guild_config ADD COLUMN last_invite_at REAL;
     ALTER TABLE guild_config ADD COLUMN last_invite_message_id INTEGER;
     """,
+    # v3 — historique des contenus déjà proposés (pour éviter les répétitions)
+    """
+    CREATE TABLE content_history (
+        guild_id   INTEGER NOT NULL,
+        game_type  TEXT NOT NULL,
+        content_id TEXT NOT NULL,
+        last_used  REAL NOT NULL,
+        PRIMARY KEY (guild_id, game_type, content_id)
+    );
+    """,
 ]
 
 Params = Sequence[Any]
@@ -488,6 +498,23 @@ class Database:
             "SELECT 1 FROM participants WHERE event_id = ? AND user_id = ?", (event_id, user_id)
         )
         return row is not None
+
+    # ------------------------------------------------- historique des contenus
+    async def content_last_used(self, guild_id: int, game_type: str) -> dict[str, float]:
+        rows = await self.fetchall(
+            "SELECT content_id, last_used FROM content_history WHERE guild_id = ? AND game_type = ?",
+            (guild_id, game_type),
+        )
+        return {r["content_id"]: r["last_used"] for r in rows}
+
+    async def mark_content_used(self, guild_id: int, game_type: str, content_ids: Sequence[str], now: float) -> None:
+        async with self.transaction() as tx:
+            for content_id in content_ids:
+                await tx.execute(
+                    "INSERT INTO content_history (guild_id, game_type, content_id, last_used) VALUES (?, ?, ?, ?) "
+                    "ON CONFLICT (guild_id, game_type, content_id) DO UPDATE SET last_used = excluded.last_used",
+                    (guild_id, game_type, content_id, now),
+                )
 
     async def count_participants(self, event_id: int) -> int:
         row = await self.fetchone("SELECT COUNT(*) AS n FROM participants WHERE event_id = ?", (event_id,))
