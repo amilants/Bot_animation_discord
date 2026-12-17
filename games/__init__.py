@@ -5,10 +5,13 @@ from pathlib import Path
 
 from games.base import Game
 from games.mystery_box import MysteryBoxGame
+from games.petit_bac import PetitBacGame
 from games.price import PriceGame
 from games.quiz import QuizGame
+from games.rebus import RebusGame
+from games.rps import RpsGame
 
-GAME_CLASSES: tuple[type[Game], ...] = (QuizGame, PriceGame, MysteryBoxGame)
+GAME_CLASSES: tuple[type[Game], ...] = (QuizGame, PriceGame, MysteryBoxGame, RpsGame, RebusGame, PetitBacGame)
 
 
 def build_registry(data_dir: Path) -> dict[str, Game]:

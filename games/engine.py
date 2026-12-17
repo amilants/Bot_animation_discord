@@ -49,6 +49,7 @@ START_MESSAGES = {
     "running": "🎮 C'est parti, la partie a démarré !",
     "empty": "Personne n'est encore inscrit : les inscriptions restent ouvertes.",
     "cancelled": "La partie n'a pas pu démarrer et a été annulée.",
+    "not_enough": "Pas assez d'inscrits pour ce jeu : les inscriptions restent ouvertes.",
 }
 LEAVE_MESSAGES = {
     "left": "🚪 Tu t'es retiré·e de l'animation.",
@@ -117,15 +118,17 @@ class Engine:
         game = self.games[game_key]
         guild_config = await self.db.get_config(guild_id)
         now = self.clock()
+        # Sans durée d'inscription propre au jeu : ouvertes jusqu'au signal de l'animateur.
+        registration_deadline = now + game.registration_seconds if game.registration_seconds else None
         event_id = await self.db.create_event(
             guild_id=guild_id,
             channel_id=channel.id,
             game_type=game_key,
             created_by=created_by,
-            max_players=max_players,
+            max_players=game.places_for(max_players),
             reward_amount=reward_amount,
             reward_currency=guild_config["currency"],
-            registration_deadline=None,  # inscriptions ouvertes jusqu'au signal de l'animateur
+            registration_deadline=registration_deadline,
             config=game.build_config(duration),
             now=now,
         )
@@ -185,9 +188,13 @@ class Engine:
         Retourne le nouveau statut, 'empty' si personne n'est inscrit (les
         inscriptions restent alors ouvertes), ou None si la partie n'est plus en inscription.
         """
-        if await self.db.count_participants(event_id) == 0:
-            event = await self.db.get_event(event_id)
+        count = await self.db.count_participants(event_id)
+        event = await self.db.get_event(event_id)
+        if count == 0:
             return "empty" if event and event["status"] == "registration" else None
+        game = self.games.get(event["game_type"]) if event else None
+        if game is not None and count < game.min_players:
+            return "not_enough" if event and event["status"] == "registration" else None
         if not await self.db.set_registration_deadline(event_id, self.clock()):
             return None
         await self.advance(event_id)
@@ -197,8 +204,15 @@ class Engine:
     async def _start(self, event: dict, now: float) -> None:
         event_id = event["id"]
         game = self.games[event["game_type"]]
-        if await self.db.count_participants(event_id) == 0:
+        count = await self.db.count_participants(event_id)
+        if count == 0:
             await self._cancel_locked(event, actor_id=None, reason="Aucun participant inscrit.")
+            return
+        if count < game.min_players:
+            await self._cancel_locked(
+                event, actor_id=None,
+                reason=f"Pas assez de joueurs : il en faut au moins {game.min_players} pour ce jeu.",
+            )
             return
         if not await self.db.mark_running(event_id, now):
             return
@@ -235,6 +249,7 @@ class Engine:
             now=self.clock(),
             xp_participation=XP_PARTICIPATION,
             xp_win=XP_WIN,
+            xp_eligible=result.active,
         )
         if winners is None:  # déjà clôturée ou annulée : aucun gain créé
             return
@@ -262,7 +277,9 @@ class Engine:
             )
         embed.add_field(
             name="✨ XP gagnée",
-            value=f"**+{XP_PARTICIPATION} XP** pour chaque participant\n**+{XP_WIN} XP** bonus pour la victoire",
+            value=f"**+{XP_PARTICIPATION} XP** pour chaque participant"
+                  + (" ayant joué" if result.active is not None else "")
+                  + f"\n**+{XP_WIN} XP** bonus pour la victoire",
         )
         embed.set_footer(text="Merci d'avoir joué ! · /profil pour voir ta progression · /classement")
         try:

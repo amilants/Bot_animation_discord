@@ -9,7 +9,8 @@ Ce guide explique comment utiliser le bot au quotidien : pour les **joueurs**, p
 
 | Disponible ✅ | Prévu plus tard 🔜 |
 |---|---|
-| Quiz, Juste prix, Boîte mystère | Qui suis-je ?, Duel, Dernier survivant |
+| Quiz, Juste prix, Boîte mystère | Qui suis-je ?, Dernier survivant |
+| Pierre-papier-ciseaux (duel et tournoi), Rébus, Petit bac | |
 | Inscriptions avec boutons, places limitées | Contrats mystères, missions privées, preuves RP |
 | Parties automatiques et chronométrées | Bingo RP, Mallette disparue, Le traître, Assassin secret |
 | XP, niveaux, victoires, classements mensuel et global | Enchères, votes (Fashion Week, Awards…) |
@@ -121,6 +122,64 @@ le même dans une partie), chacun avec une illustration. Ils sont dans `data/pri
 
 *Les gages et les lots de consolation sont dans `data/mystery_box.json`.*
 
+> **Pour les trois jeux suivants**, les inscriptions restent ouvertes **2 minutes**. Il faut au moins
+> **2 joueurs** : sinon, la partie est annulée automatiquement. La partie démarre dès que c'est complet,
+> à la fin des 2 minutes, ou plus tôt avec **🚀 Démarrer**. Seuls les joueurs qui ont réellement joué
+> gagnent l'XP de participation.
+
+### ✂️ Pierre-papier-ciseaux
+
+- **`places: 2`** (ou rien) : un **duel**. Le premier qui clique sur **Participer** est l'adversaire.
+- **3 à 32 places** : un **tournoi à élimination directe**. Le tableau est tiré au sort ; si le nombre
+  de joueurs n'est pas une puissance de deux, certains sont **exemptés** du premier tour, au hasard.
+  Tous les duels d'un tour se jouent en même temps, chacun dans son propre message.
+- Chaque duel se joue en **2 manches gagnantes**. Une égalité ne compte pas.
+- À chaque manche : **🪨 Pierre**, **📄 Papier** ou **✂️ Ciseaux**, en **30 secondes**. Le bot confirme
+  ton choix en privé ; il est **définitif**. Le message public indique seulement qui a joué.
+- 🪨 bat ✂️ · ✂️ bat 📄 · 📄 bat 🪨. Les deux choix sont révélés quand les deux joueurs ont joué.
+- **Absences** : un seul joueur absent perd la manche ; les deux absents, le duel est annulé.
+- **Au bout de 15 manches**, le joueur en tête gagne ; à égalité, duel nul.
+- En tournoi, un duel nul ou annulé ne qualifie personne : l'adversaire suivant passe sans jouer.
+  Le vainqueur du tournoi doit avoir gagné au moins un duel.
+
+### 🧩 Rébus
+
+- **5 rébus**, **45 secondes** chacun. Tout le monde voit le même rébus, avec son **thème**
+  (🎬 Cinéma, 💬 Expression…). Un **second indice** arrive à mi-temps.
+- **✍️ Proposer une réponse** ouvre une fenêtre privée. Le bot répond en privé : ✅ juste ou ❌ faux.
+- **3 tentatives** par rébus, avec 2 secondes d'attente entre deux essais.
+- Majuscules, accents, tirets et apostrophes ne comptent pas (« spiderman » = « Spider-Man »),
+  mais un mot différent n'est jamais accepté.
+- **Points** dans l'ordre des bonnes réponses : 🥇 **10**, 🥈 **7**, 🥉 **5**, puis **3** pour les suivants.
+  Si tout le monde a trouvé, la solution est révélée tout de suite.
+- Le plus de points gagne ; égalité = victoire partagée.
+
+*Il y a **125 rébus** dans `data/rebus.json`. Comme pour le Quiz, le bot pioche d'abord ceux jamais
+posés sur ton serveur.*
+
+### 📝 Petit bac
+
+- **5 manches**, **90 secondes** chacune. Une **lettre** commune (jamais deux fois la même dans une
+  partie) et **5 catégories** (prénom, animal, ville, métier…).
+- **📝 Remplir ma grille** ouvre ta grille privée. Tu peux la rouvrir et la modifier jusqu'à la fin du
+  chrono. Une grille envoyée après la fin est refusée.
+- **🔒 Terminer ma grille** la verrouille, après confirmation. La manche se termine quand tout le
+  monde a terminé, ou à la fin du chrono.
+- **Vérification** : la réponse doit commencer par la lettre. Le bot connaît déjà beaucoup de mots ;
+  une réponse **inconnue** n'est pas refusée d'office, elle passe en **validation** :
+  1. **Vote anonyme** des autres joueurs pendant 30 secondes (pas de vote sur sa propre réponse).
+     Il faut au moins 2 votes et une majorité nette.
+  2. Sinon, **les organisateurs tranchent** pendant 60 secondes avec les mêmes boutons. Un clic
+     d'organisateur décide tout de suite, même pendant le vote.
+  3. Sans décision : réponse **« non vérifiée »**, 0 point.
+
+  À deux joueurs, on passe directement à la décision des organisateurs.
+- **Points** : réponse valable **unique 10**, donnée par plusieurs joueurs **5** chacun,
+  invalide ou vide **0**.
+- Le plus de points sur les 5 manches gagne ; égalité = victoire partagée.
+
+*Lettres, catégories et mots connus sont dans `data/petit_bac.json`.*
+
 ---
 
 ## 4. Lancer et gérer une animation
@@ -231,6 +290,18 @@ l'hébergement perd ses données, c'est ce fichier qui permet de tout récupére
 - Si le bot est présent sur plusieurs serveurs, le fichier n'est pas envoyé (il contient les
   données de tous les serveurs) ; la copie est quand même faite sur l'hébergement.
 
+### Annonce des nouveaux jeux
+
+Au premier démarrage après la mise à jour, le bot publie **une seule fois** dans le salon des
+animations une annonce des trois nouveaux jeux. Elle ne repart pas aux redémarrages suivants.
+Si `/config salon` n'est pas encore réglé, elle attend qu'il le soit.
+
+### Messages privés au bot
+
+Si quelqu'un écrit au bot en message privé, il reçoit une réponse automatique : le bot ne lit pas
+les messages privés, et pour tout problème il faut s'adresser à **Khaez HARLOW**. Une seule réponse
+par personne et par heure. Le nom se change dans `config.py` (`SUPPORT_CONTACT`).
+
 ### Vider un salon : `/nettoyer`
 
 Supprime les messages d'un salon, par exemple pour repartir à zéro dans #vos-jeux.
@@ -298,6 +369,16 @@ Une nouvelle question n'a jamais été posée : elle sortira donc dans les toute
 
 **Ajouter un gage ou une consolation** (`data/mystery_box.json`) : ajoute une phrase entre
 guillemets dans la liste `gages` ou `consolations`.
+
+**Ajouter un rébus** (`data/rebus.json`) : copie un bloc existant, donne-lui un nouvel `id`
+(`r126`…), puis remplis `symbols` (les emojis), `theme`, `hint` (second indice), `answer`,
+`accepted_answers` (autres écritures acceptées), `explanation` et `difficulty`
+(`facile`, `moyen` ou `difficile`). Pour retirer un rébus sans le supprimer : `"enabled": false`.
+Fais relire les rébus ambigus avant de les activer.
+
+**Petit bac** (`data/petit_bac.json`) : ajoute des mots dans la liste `words` d'une catégorie pour
+qu'ils soient acceptés d'office. Les variantes d'un même mot se séparent par `|`
+(`"Pays-Bas|Hollande"`). Les lettres possibles sont dans `letters`.
 
 Pour changer le barème d'XP (10 / 50) ou la fréquence des sauvegardes, modifie les valeurs en haut de `config.py`.
 

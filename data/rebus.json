@@ -1,0 +1,1760 @@
+[
+  {
+    "id": "r001",
+    "symbols": "🦁👑",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Film d'animation",
+    "answer": "Le Roi Lion",
+    "accepted_answers": [
+      "Roi Lion"
+    ],
+    "explanation": "Simba, le lion destiné à devenir roi.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r002",
+    "symbols": "❄️👑",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Deux sœurs",
+    "answer": "La Reine des neiges",
+    "accepted_answers": [
+      "Reine des neiges",
+      "Frozen"
+    ],
+    "explanation": "Elsa, la reine aux pouvoirs de glace.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r003",
+    "symbols": "🐀👨‍🍳",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Cuisine française",
+    "answer": "Ratatouille",
+    "accepted_answers": [],
+    "explanation": "Rémy, le rat qui rêve d'être chef.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r004",
+    "symbols": "🕷️👨",
+    "theme": "Super-héros",
+    "theme_emoji": "🦸",
+    "hint": "Il tisse des toiles",
+    "answer": "Spider-Man",
+    "accepted_answers": [
+      "Spiderman",
+      "L'homme araignée",
+      "Homme araignée"
+    ],
+    "explanation": "L'homme-araignée.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r005",
+    "symbols": "🐱👢",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un héros félin",
+    "answer": "Le Chat botté",
+    "accepted_answers": [
+      "Chat botté"
+    ],
+    "explanation": "Le chat qui porte des bottes.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r006",
+    "symbols": "🐺🐑",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Un intrus dangereux",
+    "answer": "Un loup dans la bergerie",
+    "accepted_answers": [
+      "Loup dans la bergerie",
+      "Le loup dans la bergerie"
+    ],
+    "explanation": "Faire entrer quelqu'un de dangereux là où il peut nuire.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r007",
+    "symbols": "🍎👁️",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Quelqu'un de précieux",
+    "answer": "La prunelle de mes yeux",
+    "accepted_answers": [
+      "Prunelle de mes yeux",
+      "Comme la prunelle de mes yeux"
+    ],
+    "explanation": "Tenir à quelque chose comme à la prunelle de ses yeux.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r008",
+    "symbols": "🐔🥚",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Lequel était là en premier ?",
+    "answer": "La poule ou l'œuf",
+    "accepted_answers": [
+      "Poule ou l'oeuf",
+      "L'œuf ou la poule",
+      "Oeuf ou la poule"
+    ],
+    "explanation": "Le célèbre dilemme de l'œuf et de la poule.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r009",
+    "symbols": "🐝🍯",
+    "theme": "Alimentation",
+    "theme_emoji": "🍽️",
+    "hint": "Produit de la ruche",
+    "answer": "Miel",
+    "accepted_answers": [
+      "Le miel"
+    ],
+    "explanation": "Les abeilles fabriquent le miel.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r010",
+    "symbols": "🐟🍟",
+    "theme": "Cuisine",
+    "theme_emoji": "🍳",
+    "hint": "Spécialité britannique",
+    "answer": "Fish and chips",
+    "accepted_answers": [
+      "Fish & chips",
+      "Fish n chips"
+    ],
+    "explanation": "Poisson frit et frites.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r011",
+    "symbols": "🌍🐒",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Science-fiction",
+    "answer": "La Planète des singes",
+    "accepted_answers": [
+      "Planète des singes"
+    ],
+    "explanation": "Des singes dominent la planète.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r012",
+    "symbols": "🏴‍☠️🌊",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Jack Sparrow",
+    "answer": "Pirates des Caraïbes",
+    "accepted_answers": [
+      "Pirates des caraibes",
+      "Pirate des Caraïbes"
+    ],
+    "explanation": "La saga de pirates avec Jack Sparrow.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r013",
+    "symbols": "🐉🏠",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "Westeros",
+    "answer": "House of the Dragon",
+    "accepted_answers": [
+      "House of Dragon"
+    ],
+    "explanation": "La maison (house) du dragon.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r014",
+    "symbols": "🐢🥷",
+    "theme": "Fiction",
+    "theme_emoji": "📖",
+    "hint": "Quatre frères",
+    "answer": "Tortues Ninja",
+    "accepted_answers": [
+      "Les Tortues Ninja"
+    ],
+    "explanation": "Quatre tortues adeptes des arts martiaux.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r015",
+    "symbols": "🐘🪽",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un éléphant volant",
+    "answer": "Dumbo",
+    "accepted_answers": [],
+    "explanation": "L'éléphanteau aux grandes oreilles qui vole.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r016",
+    "symbols": "🐱 + 💧",
+    "theme": "Architecture",
+    "theme_emoji": "🏰",
+    "hint": "Un roi y habite",
+    "answer": "Château",
+    "accepted_answers": [
+      "Chateau",
+      "Un château"
+    ],
+    "explanation": "Chat + eau = château.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r017",
+    "symbols": "🐱 + 🪴",
+    "theme": "Accessoires",
+    "theme_emoji": "🎩",
+    "hint": "On le porte sur la tête (le symbole attendu est un pot)",
+    "answer": "Chapeau",
+    "accepted_answers": [
+      "Un chapeau"
+    ],
+    "explanation": "Chat + pot = chapeau.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r018",
+    "symbols": "🐀 + 💧",
+    "theme": "Jardinage",
+    "theme_emoji": "🌱",
+    "hint": "Il ramasse les feuilles",
+    "answer": "Râteau",
+    "accepted_answers": [
+      "Rateau",
+      "Un râteau"
+    ],
+    "explanation": "Rat + eau = râteau.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r019",
+    "symbols": "🧦 + 💧",
+    "theme": "Transport",
+    "theme_emoji": "🚤",
+    "hint": "Il flotte (le symbole attendu est un bas)",
+    "answer": "Bateau",
+    "accepted_answers": [
+      "Un bateau"
+    ],
+    "explanation": "Bas + eau = bateau.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r020",
+    "symbols": "🐱 + 💬",
+    "theme": "Animaux",
+    "theme_emoji": "🐾",
+    "hint": "Il a des bosses (le symbole attendu est un mot)",
+    "answer": "Chameau",
+    "accepted_answers": [
+      "Un chameau"
+    ],
+    "explanation": "Chat + mot = chameau.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r021",
+    "symbols": "🎵 + 🌲",
+    "theme": "Animaux",
+    "theme_emoji": "🐾",
+    "hint": "La note de musique est un « la »",
+    "answer": "Lapin",
+    "accepted_answers": [
+      "Un lapin"
+    ],
+    "explanation": "La + pin = lapin.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r022",
+    "symbols": "🌲 + 🪣",
+    "theme": "Art",
+    "theme_emoji": "🎨",
+    "hint": "Le peintre s'en sert",
+    "answer": "Pinceau",
+    "accepted_answers": [
+      "Un pinceau"
+    ],
+    "explanation": "Pin + seau = pinceau.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r023",
+    "symbols": "🐔 + 🥛",
+    "theme": "Cuisine",
+    "theme_emoji": "🍳",
+    "hint": "Il se mange rôti",
+    "answer": "Poulet",
+    "accepted_answers": [
+      "Un poulet"
+    ],
+    "explanation": "Poule + lait = poulet.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r024",
+    "symbols": "🦛 + ⛺",
+    "theme": "Animaux",
+    "theme_emoji": "🐾",
+    "hint": "Il vit dans la mer",
+    "answer": "Hippocampe",
+    "accepted_answers": [
+      "Un hippocampe"
+    ],
+    "explanation": "Hippo + camp = hippocampe.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r025",
+    "symbols": "🪱 + 🪣",
+    "theme": "Astrologie",
+    "theme_emoji": "♒",
+    "hint": "Un signe du zodiaque",
+    "answer": "Verseau",
+    "accepted_answers": [
+      "Le Verseau"
+    ],
+    "explanation": "Ver + seau = Verseau.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r026",
+    "symbols": "👁️ + 🥛",
+    "theme": "Fleurs",
+    "theme_emoji": "🌸",
+    "hint": "Une fleur… ou un petit trou",
+    "answer": "Œillet",
+    "accepted_answers": [
+      "Oeillet",
+      "Un œillet"
+    ],
+    "explanation": "Œil + lait = œillet.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r027",
+    "symbols": "🦶 + 🐟",
+    "theme": "Ville",
+    "theme_emoji": "🏙️",
+    "hint": "Il marche sur le trottoir (le poisson est un thon)",
+    "answer": "Piéton",
+    "accepted_answers": [
+      "Pieton",
+      "Un piéton"
+    ],
+    "explanation": "Pied + thon = piéton.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r028",
+    "symbols": "💃 + 🥛",
+    "theme": "Ménage",
+    "theme_emoji": "🧹",
+    "hint": "On s'en sert pour nettoyer le sol (la danse est un bal)",
+    "answer": "Balai",
+    "accepted_answers": [
+      "Un balai"
+    ],
+    "explanation": "Bal + lait = balai.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r029",
+    "symbols": "🧂 + 😂",
+    "theme": "Légumes",
+    "theme_emoji": "🥕",
+    "hint": "Un légume vert ou une boule",
+    "answer": "Céleri",
+    "accepted_answers": [
+      "Celeri",
+      "Le céleri"
+    ],
+    "explanation": "Sel + rit = céleri.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r030",
+    "symbols": "🐱 + 🤡",
+    "theme": "Livres",
+    "theme_emoji": "📖",
+    "hint": "Une partie d'un livre (le clown est un pitre)",
+    "answer": "Chapitre",
+    "accepted_answers": [
+      "Un chapitre"
+    ],
+    "explanation": "Chat + pitre = chapitre.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r031",
+    "symbols": "🪱 + 🔔",
+    "theme": "Météo",
+    "theme_emoji": "🌦️",
+    "hint": "Attention, ça glisse ! (la cloche sonne le glas)",
+    "answer": "Verglas",
+    "accepted_answers": [
+      "Le verglas"
+    ],
+    "explanation": "Ver + glas = verglas.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r032",
+    "symbols": "🐓 + 1️⃣",
+    "theme": "Caractère",
+    "theme_emoji": "😏",
+    "hint": "Un petit malin",
+    "answer": "Coquin",
+    "accepted_answers": [
+      "Un coquin"
+    ],
+    "explanation": "Coq + un = coquin.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r033",
+    "symbols": "🍎 + 🌍",
+    "theme": "Alimentation",
+    "theme_emoji": "🍽️",
+    "hint": "Elle pousse sous la terre",
+    "answer": "Pomme de terre",
+    "accepted_answers": [
+      "Pommes de terre",
+      "Patate"
+    ],
+    "explanation": "Une pomme… de terre.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r034",
+    "symbols": "🥬 + 🌸",
+    "theme": "Légumes",
+    "theme_emoji": "🥕",
+    "hint": "Un légume blanc",
+    "answer": "Chou-fleur",
+    "accepted_answers": [
+      "Choufleur",
+      "Chou fleur"
+    ],
+    "explanation": "Chou + fleur.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r035",
+    "symbols": "🐟 + 🐱",
+    "theme": "Animaux",
+    "theme_emoji": "🐾",
+    "hint": "Il a des moustaches",
+    "answer": "Poisson-chat",
+    "accepted_answers": [
+      "Poisson chat"
+    ],
+    "explanation": "Un poisson… chat.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r036",
+    "symbols": "🚪 + 🪙",
+    "theme": "Objets",
+    "theme_emoji": "🧰",
+    "hint": "On y range ses pièces",
+    "answer": "Porte-monnaie",
+    "accepted_answers": [
+      "Porte monnaie"
+    ],
+    "explanation": "Porte + monnaie.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r037",
+    "symbols": "🏹 + 🌥️",
+    "theme": "Météo",
+    "theme_emoji": "🌦️",
+    "hint": "Il a sept couleurs",
+    "answer": "Arc-en-ciel",
+    "accepted_answers": [
+      "Arc en ciel"
+    ],
+    "explanation": "Un arc… dans le ciel.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r038",
+    "symbols": "1️⃣0️⃣0️⃣0️⃣ + 🐾",
+    "theme": "Animaux",
+    "theme_emoji": "🐾",
+    "hint": "Il a beaucoup de pattes",
+    "answer": "Mille-pattes",
+    "accepted_answers": [
+      "Mille pattes",
+      "Millepattes"
+    ],
+    "explanation": "Mille + pattes.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r039",
+    "symbols": "🧜‍♀️",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Elle s'appelle Ariel",
+    "answer": "La Petite Sirène",
+    "accepted_answers": [
+      "Petite Sirène"
+    ],
+    "explanation": "La sirène qui rêve de vivre sur terre.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r040",
+    "symbols": "🐼🥋",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Le guerrier dragon",
+    "answer": "Kung Fu Panda",
+    "accepted_answers": [
+      "Kung-Fu Panda"
+    ],
+    "explanation": "Po, le panda expert en kung-fu.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r041",
+    "symbols": "🦖🏞️",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un parc à thème qui tourne mal",
+    "answer": "Jurassic Park",
+    "accepted_answers": [
+      "Jurassic World"
+    ],
+    "explanation": "Le parc des dinosaures.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r042",
+    "symbols": "🚢🧊",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Jack et Rose",
+    "answer": "Titanic",
+    "accepted_answers": [],
+    "explanation": "Le paquebot qui a heurté un iceberg.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r043",
+    "symbols": "🧙‍♂️💍",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un anneau pour les gouverner tous",
+    "answer": "Le Seigneur des anneaux",
+    "accepted_answers": [
+      "Seigneur des anneaux"
+    ],
+    "explanation": "Frodon doit détruire l'Anneau unique.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r044",
+    "symbols": "⚡👓🧙",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Poudlard",
+    "answer": "Harry Potter",
+    "accepted_answers": [],
+    "explanation": "Le sorcier à lunettes et à la cicatrice en éclair.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r045",
+    "symbols": "🤖❤️🌱",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un petit robot nettoyeur",
+    "answer": "WALL-E",
+    "accepted_answers": [
+      "Wall E",
+      "Walle"
+    ],
+    "explanation": "Le robot qui tombe amoureux et sauve une plante.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r046",
+    "symbols": "🐠🔍",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un poisson-clown perdu",
+    "answer": "Le Monde de Nemo",
+    "accepted_answers": [
+      "Monde de Nemo",
+      "Nemo"
+    ],
+    "explanation": "Marin cherche son fils Nemo.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r047",
+    "symbols": "🧸🤠🚀",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Woody et Buzz",
+    "answer": "Toy Story",
+    "accepted_answers": [],
+    "explanation": "Les jouets prennent vie.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r048",
+    "symbols": "👻🔫",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Qui allez-vous appeler ?",
+    "answer": "S.O.S. Fantômes",
+    "accepted_answers": [
+      "SOS Fantômes",
+      "Ghostbusters"
+    ],
+    "explanation": "Les chasseurs de fantômes.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r049",
+    "symbols": "🦇👨",
+    "theme": "Super-héros",
+    "theme_emoji": "🦸",
+    "hint": "Gotham City",
+    "answer": "Batman",
+    "accepted_answers": [
+      "L'homme chauve-souris"
+    ],
+    "explanation": "L'homme chauve-souris.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r050",
+    "symbols": "🐜👨",
+    "theme": "Super-héros",
+    "theme_emoji": "🦸",
+    "hint": "Il rétrécit",
+    "answer": "Ant-Man",
+    "accepted_answers": [
+      "Antman",
+      "Ant Man"
+    ],
+    "explanation": "L'homme-fourmi.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r051",
+    "symbols": "🧊🦣",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Manny, Sid et Diego",
+    "answer": "L'Âge de glace",
+    "accepted_answers": [
+      "Age de glace",
+      "L'age de glace"
+    ],
+    "explanation": "Un mammouth en pleine ère glaciaire.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r052",
+    "symbols": "🦍🏙️",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un singe géant à New York",
+    "answer": "King Kong",
+    "accepted_answers": [],
+    "explanation": "Le gorille géant au sommet de l'Empire State Building.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r053",
+    "symbols": "🦈🏖️",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un film de Spielberg qui fait peur à la plage",
+    "answer": "Les Dents de la mer",
+    "accepted_answers": [
+      "Dents de la mer",
+      "Jaws"
+    ],
+    "explanation": "Un requin terrorise une station balnéaire.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r054",
+    "symbols": "🍫🏭",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Willy Wonka",
+    "answer": "Charlie et la Chocolaterie",
+    "accepted_answers": [
+      "Charlie et la chocolaterie"
+    ],
+    "explanation": "La visite de l'usine de chocolat de Willy Wonka.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r055",
+    "symbols": "👸🐸",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un bisou qui change tout",
+    "answer": "La Princesse et la Grenouille",
+    "accepted_answers": [
+      "Princesse et la grenouille"
+    ],
+    "explanation": "Tiana et le prince changé en grenouille.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r056",
+    "symbols": "🦁🦓🦒🦛",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Des animaux du zoo de New York",
+    "answer": "Madagascar",
+    "accepted_answers": [],
+    "explanation": "Quatre animaux s'échappent jusqu'à Madagascar.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r057",
+    "symbols": "👽📞🏠",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Maison… téléphone…",
+    "answer": "E.T.",
+    "accepted_answers": [
+      "ET",
+      "E.T. l'extraterrestre",
+      "ET l'extraterrestre"
+    ],
+    "explanation": "L'extraterrestre qui veut téléphoner maison.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r058",
+    "symbols": "🚗⚡",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Flash McQueen",
+    "answer": "Cars",
+    "accepted_answers": [],
+    "explanation": "Les voitures de course de Pixar.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r059",
+    "symbols": "🌹👹",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Un château enchanté",
+    "answer": "La Belle et la Bête",
+    "accepted_answers": [
+      "Belle et la Bête"
+    ],
+    "explanation": "Belle et la Bête, prisonnière d'un sort.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r060",
+    "symbols": "🍎👸🪞",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Sept nains",
+    "answer": "Blanche-Neige",
+    "accepted_answers": [
+      "Blanche Neige"
+    ],
+    "explanation": "La pomme empoisonnée et le miroir magique.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r061",
+    "symbols": "👠🎃",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Minuit sonne",
+    "answer": "Cendrillon",
+    "accepted_answers": [],
+    "explanation": "La pantoufle de verre et le carrosse-citrouille.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r062",
+    "symbols": "🧞‍♂️🪔",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Trois vœux",
+    "answer": "Aladdin",
+    "accepted_answers": [
+      "Aladin"
+    ],
+    "explanation": "Le génie de la lampe.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r063",
+    "symbols": "🐻🍯🎈",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Ses amis s'appellent Porcinet et Tigrou",
+    "answer": "Winnie l'ourson",
+    "accepted_answers": [
+      "Winnie",
+      "Winnie the Pooh"
+    ],
+    "explanation": "L'ours gourmand de miel.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r064",
+    "symbols": "🎈🏠",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Une maison qui s'envole",
+    "answer": "Là-haut",
+    "accepted_answers": [
+      "La haut",
+      "Up"
+    ],
+    "explanation": "Une maison soulevée par des ballons.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r065",
+    "symbols": "🧠😀😢😡",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Les émotions de Riley",
+    "answer": "Vice-versa",
+    "accepted_answers": [
+      "Vice versa",
+      "Inside Out"
+    ],
+    "explanation": "Les émotions dans la tête d'une petite fille.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r066",
+    "symbols": "💀🎸🌼",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Le jour des morts au Mexique",
+    "answer": "Coco",
+    "accepted_answers": [],
+    "explanation": "Miguel, la musique et le monde des morts.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r067",
+    "symbols": "🦸‍♂️👨‍👩‍👧‍👦",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Une famille de super-héros",
+    "answer": "Les Indestructibles",
+    "accepted_answers": [
+      "Indestructibles"
+    ],
+    "explanation": "La famille Parr et ses super-pouvoirs.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r068",
+    "symbols": "🌊🛶🌺",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Une héroïne polynésienne",
+    "answer": "Vaiana",
+    "accepted_answers": [
+      "Moana"
+    ],
+    "explanation": "Vaiana navigue pour sauver son île.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r069",
+    "symbols": "🕰️🔙🚗",
+    "theme": "Cinéma",
+    "theme_emoji": "🎬",
+    "hint": "Marty et Doc",
+    "answer": "Retour vers le futur",
+    "accepted_answers": [
+      "Retour vers le futur"
+    ],
+    "explanation": "Une DeLorean qui voyage dans le temps.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r070",
+    "symbols": "🧪💰",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "Un professeur de chimie",
+    "answer": "Breaking Bad",
+    "accepted_answers": [],
+    "explanation": "Walter White, professeur de chimie devenu trafiquant.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r071",
+    "symbols": "🦑🎮",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "Un, deux, trois, soleil",
+    "answer": "Squid Game",
+    "accepted_answers": [
+      "Le jeu du calmar"
+    ],
+    "explanation": "Des jeux d'enfants mortels.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r072",
+    "symbols": "🏦🎭",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "Le Professeur et ses braqueurs",
+    "answer": "La Casa de Papel",
+    "accepted_answers": [
+      "Casa de papel"
+    ],
+    "explanation": "Des braqueurs masqués.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r073",
+    "symbols": "👑🏰🇬🇧",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "La famille royale britannique",
+    "answer": "The Crown",
+    "accepted_answers": [],
+    "explanation": "Le règne d'Élisabeth II.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r074",
+    "symbols": "🧟‍♂️🚶",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "Rick Grimes",
+    "answer": "The Walking Dead",
+    "accepted_answers": [
+      "Walking Dead"
+    ],
+    "explanation": "Des survivants face aux morts-vivants.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r075",
+    "symbols": "🚲🔦👾",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "Le Monde à l'envers",
+    "answer": "Stranger Things",
+    "accepted_answers": [],
+    "explanation": "Des enfants, des vélos et des phénomènes étranges.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r076",
+    "symbols": "☕👫👫👫",
+    "theme": "Série",
+    "theme_emoji": "📺",
+    "hint": "Le café Central Perk",
+    "answer": "Friends",
+    "accepted_answers": [],
+    "explanation": "Six amis à New York.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r077",
+    "symbols": "🕵️‍♂️🎩🔍",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "221B Baker Street",
+    "answer": "Sherlock Holmes",
+    "accepted_answers": [
+      "Sherlock"
+    ],
+    "explanation": "Le célèbre détective de Londres.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r078",
+    "symbols": "🐟🌊",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "On s'y sent à l'aise",
+    "answer": "Comme un poisson dans l'eau",
+    "accepted_answers": [
+      "Poisson dans l'eau",
+      "Être comme un poisson dans l'eau"
+    ],
+    "explanation": "Être parfaitement à l'aise.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r079",
+    "symbols": "🐘🏺",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Un geste maladroit",
+    "answer": "Comme un éléphant dans un magasin de porcelaine",
+    "accepted_answers": [
+      "Un éléphant dans un magasin de porcelaine",
+      "Éléphant dans un magasin de porcelaine"
+    ],
+    "explanation": "Agir avec maladresse là où il faut de la délicatesse.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r080",
+    "symbols": "🥕🔥",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Il est trop tard",
+    "answer": "Les carottes sont cuites",
+    "accepted_answers": [
+      "Carottes sont cuites"
+    ],
+    "explanation": "Tout est perdu, il n'y a plus rien à faire.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r081",
+    "symbols": "🍒🎂",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Le petit plus",
+    "answer": "La cerise sur le gâteau",
+    "accepted_answers": [
+      "Cerise sur le gâteau",
+      "Cerise sur le gateau"
+    ],
+    "explanation": "Le petit détail qui rend tout parfait.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r082",
+    "symbols": "🐔🛏️",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Il est tôt pour dormir",
+    "answer": "Se coucher avec les poules",
+    "accepted_answers": [
+      "Coucher avec les poules"
+    ],
+    "explanation": "Aller au lit très tôt.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r083",
+    "symbols": "🦜🔁",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Il redit tout sans comprendre",
+    "answer": "Répéter comme un perroquet",
+    "accepted_answers": [
+      "Comme un perroquet"
+    ],
+    "explanation": "Répéter sans comprendre.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r084",
+    "symbols": "🧈💰",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Tout vouloir à la fois",
+    "answer": "Le beurre et l'argent du beurre",
+    "accepted_answers": [
+      "Vouloir le beurre et l'argent du beurre",
+      "Beurre et l'argent du beurre"
+    ],
+    "explanation": "Vouloir tout, sans rien sacrifier.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r085",
+    "symbols": "👅🐱",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "On abandonne la devinette",
+    "answer": "Donner sa langue au chat",
+    "accepted_answers": [
+      "Langue au chat"
+    ],
+    "explanation": "Renoncer à trouver la réponse.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r086",
+    "symbols": "🥚🥚🧺",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Ne pas tout miser au même endroit",
+    "answer": "Mettre tous ses œufs dans le même panier",
+    "accepted_answers": [
+      "Tous ses œufs dans le même panier",
+      "Tous ses oeufs dans le même panier"
+    ],
+    "explanation": "Tout risquer sur une seule chose.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r087",
+    "symbols": "🌳🙈🌲🌲",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "Un détail masque l'ensemble",
+    "answer": "L'arbre qui cache la forêt",
+    "accepted_answers": [
+      "Arbre qui cache la forêt"
+    ],
+    "explanation": "Un détail empêche de voir le problème global.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r088",
+    "symbols": "☁️😊",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "On est aux anges",
+    "answer": "Être sur un petit nuage",
+    "accepted_answers": [
+      "Sur un petit nuage",
+      "Petit nuage"
+    ],
+    "explanation": "Être très heureux.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r089",
+    "symbols": "🍰👌",
+    "theme": "Expression",
+    "theme_emoji": "💬",
+    "hint": "C'est facile !",
+    "answer": "C'est du gâteau",
+    "accepted_answers": [
+      "Du gâteau",
+      "Du gateau"
+    ],
+    "explanation": "C'est très facile.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r090",
+    "symbols": "🗼🥖",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "La ville lumière",
+    "answer": "Paris",
+    "accepted_answers": [],
+    "explanation": "La tour Eiffel et la baguette.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r091",
+    "symbols": "🍕🛶",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "Des gondoles sur les canaux",
+    "answer": "Venise",
+    "accepted_answers": [],
+    "explanation": "La ville italienne des gondoles.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r092",
+    "symbols": "🧇🍫🍟",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "Le pays du bot !",
+    "answer": "Belgique",
+    "accepted_answers": [
+      "La Belgique"
+    ],
+    "explanation": "Gaufres, chocolat et frites.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r093",
+    "symbols": "🗽🍎",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "La Grosse Pomme",
+    "answer": "New York",
+    "accepted_answers": [],
+    "explanation": "La statue de la Liberté et la « Big Apple ».",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r094",
+    "symbols": "🦘🏄",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "Le pays des kangourous",
+    "answer": "Australie",
+    "accepted_answers": [
+      "L'Australie"
+    ],
+    "explanation": "Kangourous et surf.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r095",
+    "symbols": "🍁🏒",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "Le sirop d'érable",
+    "answer": "Canada",
+    "accepted_answers": [
+      "Le Canada"
+    ],
+    "explanation": "La feuille d'érable et le hockey.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r096",
+    "symbols": "🌷🚲🧀",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "Moulins et tulipes",
+    "answer": "Pays-Bas",
+    "accepted_answers": [
+      "Hollande",
+      "Les Pays-Bas",
+      "Pays Bas"
+    ],
+    "explanation": "Tulipes, vélos et fromage.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r097",
+    "symbols": "🌮🌵",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "Sombreros et mariachis",
+    "answer": "Mexique",
+    "accepted_answers": [
+      "Le Mexique"
+    ],
+    "explanation": "Tacos et cactus.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r098",
+    "symbols": "🧀🏔️⌚",
+    "theme": "Voyage",
+    "theme_emoji": "✈️",
+    "hint": "Horlogerie et chocolat",
+    "answer": "Suisse",
+    "accepted_answers": [
+      "La Suisse"
+    ],
+    "explanation": "Fromage, montagnes et montres.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r099",
+    "symbols": "🐗🪖🧪",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Une potion magique",
+    "answer": "Astérix",
+    "accepted_answers": [
+      "Asterix",
+      "Astérix et Obélix",
+      "Asterix et Obelix"
+    ],
+    "explanation": "Le Gaulois, son casque et sa potion.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r100",
+    "symbols": "🐕🧑‍🦰🚀",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Un reporter et son chien Milou",
+    "answer": "Tintin",
+    "accepted_answers": [],
+    "explanation": "Tintin et Milou, jusque sur la Lune.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r101",
+    "symbols": "🤠🐎🔫",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Plus rapide que son ombre",
+    "answer": "Lucky Luke",
+    "accepted_answers": [],
+    "explanation": "Le cow-boy qui tire plus vite que son ombre.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r102",
+    "symbols": "🐇⏰🫖",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Un terrier vers un monde étrange",
+    "answer": "Alice au pays des merveilles",
+    "accepted_answers": [
+      "Alice au pays des Merveilles",
+      "Alice"
+    ],
+    "explanation": "Le lapin blanc pressé et le thé du chapelier.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r103",
+    "symbols": "🪵👦🤥",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Son nez s'allonge",
+    "answer": "Pinocchio",
+    "accepted_answers": [],
+    "explanation": "Le pantin de bois dont le nez grandit quand il ment.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r104",
+    "symbols": "👑🌹🦊🪐",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Saint-Exupéry",
+    "answer": "Le Petit Prince",
+    "accepted_answers": [
+      "Petit Prince"
+    ],
+    "explanation": "Le petit prince, sa rose et le renard.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r105",
+    "symbols": "🌍8️⃣0️⃣📅",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Jules Verne",
+    "answer": "Le Tour du monde en 80 jours",
+    "accepted_answers": [
+      "Tour du monde en 80 jours",
+      "Le tour du monde en quatre-vingts jours"
+    ],
+    "explanation": "Phileas Fogg fait le tour du monde en 80 jours.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r106",
+    "symbols": "🐋⚓🦵",
+    "theme": "Littérature",
+    "theme_emoji": "📚",
+    "hint": "Le capitaine Achab",
+    "answer": "Moby Dick",
+    "accepted_answers": [
+      "Moby-Dick"
+    ],
+    "explanation": "La baleine blanche poursuivie par Achab.",
+    "difficulty": "difficile",
+    "enabled": true
+  },
+  {
+    "id": "r107",
+    "symbols": "🍄👨‍🔧",
+    "theme": "Jeux vidéo",
+    "theme_emoji": "🎮",
+    "hint": "Un plombier moustachu",
+    "answer": "Super Mario",
+    "accepted_answers": [
+      "Mario",
+      "Super Mario Bros"
+    ],
+    "explanation": "Le plombier qui mange des champignons.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r108",
+    "symbols": "⛏️🟩🧱",
+    "theme": "Jeux vidéo",
+    "theme_emoji": "🎮",
+    "hint": "Des blocs à perte de vue",
+    "answer": "Minecraft",
+    "accepted_answers": [],
+    "explanation": "On mine et on construit avec des blocs.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r109",
+    "symbols": "🦔💨",
+    "theme": "Jeux vidéo",
+    "theme_emoji": "🎮",
+    "hint": "Le hérisson bleu",
+    "answer": "Sonic",
+    "accepted_answers": [],
+    "explanation": "Le hérisson le plus rapide du jeu vidéo.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r110",
+    "symbols": "🟡👻🍒",
+    "theme": "Jeux vidéo",
+    "theme_emoji": "🎮",
+    "hint": "Il mange des pac-gommes",
+    "answer": "Pac-Man",
+    "accepted_answers": [
+      "Pacman",
+      "Pac Man"
+    ],
+    "explanation": "La boule jaune poursuivie par des fantômes.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r111",
+    "symbols": "⚡🐭🔴⚪",
+    "theme": "Jeux vidéo",
+    "theme_emoji": "🎮",
+    "hint": "Attrapez-les tous !",
+    "answer": "Pokémon",
+    "accepted_answers": [
+      "Pokemon",
+      "Pikachu"
+    ],
+    "explanation": "Pikachu et la Poké Ball.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r112",
+    "symbols": "🍫🥐",
+    "theme": "Alimentation",
+    "theme_emoji": "🍽️",
+    "hint": "Le grand débat du Sud-Ouest",
+    "answer": "Pain au chocolat",
+    "accepted_answers": [
+      "Chocolatine",
+      "Un pain au chocolat"
+    ],
+    "explanation": "Pain au chocolat… ou chocolatine !",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r113",
+    "symbols": "🧀🔥🥔",
+    "theme": "Alimentation",
+    "theme_emoji": "🍽️",
+    "hint": "Un plat d'hiver savoyard",
+    "answer": "Raclette",
+    "accepted_answers": [
+      "La raclette"
+    ],
+    "explanation": "Du fromage fondu sur des pommes de terre.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r114",
+    "symbols": "🍎🥧",
+    "theme": "Alimentation",
+    "theme_emoji": "🍽️",
+    "hint": "Un dessert classique",
+    "answer": "Tarte aux pommes",
+    "accepted_answers": [
+      "Tarte pommes",
+      "Une tarte aux pommes"
+    ],
+    "explanation": "Une tarte… aux pommes.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r115",
+    "symbols": "🍓🍰",
+    "theme": "Alimentation",
+    "theme_emoji": "🍽️",
+    "hint": "Un gâteau aux fraises",
+    "answer": "Fraisier",
+    "accepted_answers": [
+      "Le fraisier"
+    ],
+    "explanation": "Le gâteau aux fraises et à la crème.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r116",
+    "symbols": "⚽🏆🌍",
+    "theme": "Sport",
+    "theme_emoji": "🏅",
+    "hint": "Tous les 4 ans",
+    "answer": "Coupe du monde",
+    "accepted_answers": [
+      "La Coupe du monde",
+      "Mondial"
+    ],
+    "explanation": "La compétition mondiale de football.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r117",
+    "symbols": "🚴‍♂️🇫🇷",
+    "theme": "Sport",
+    "theme_emoji": "🏅",
+    "hint": "Le maillot jaune",
+    "answer": "Tour de France",
+    "accepted_answers": [
+      "Le Tour de France"
+    ],
+    "explanation": "La grande course cycliste.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r118",
+    "symbols": "🎾🟠🇫🇷",
+    "theme": "Sport",
+    "theme_emoji": "🏅",
+    "hint": "La terre battue",
+    "answer": "Roland-Garros",
+    "accepted_answers": [
+      "Roland Garros"
+    ],
+    "explanation": "Le tournoi de tennis sur terre battue.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r119",
+    "symbols": "🥇🔥⭕",
+    "theme": "Sport",
+    "theme_emoji": "🏅",
+    "hint": "La flamme et les anneaux",
+    "answer": "Jeux olympiques",
+    "accepted_answers": [
+      "JO",
+      "Les Jeux olympiques",
+      "Jeux olympique"
+    ],
+    "explanation": "La flamme et les anneaux olympiques.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r120",
+    "symbols": "🏎️🏁",
+    "theme": "Sport",
+    "theme_emoji": "🏅",
+    "hint": "Des Grands Prix",
+    "answer": "Formule 1",
+    "accepted_answers": [
+      "F1",
+      "Formule un"
+    ],
+    "explanation": "Les courses de monoplaces.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r121",
+    "symbols": "🐰🥚🍫",
+    "theme": "Fêtes",
+    "theme_emoji": "🎉",
+    "hint": "Les cloches reviennent",
+    "answer": "Pâques",
+    "accepted_answers": [
+      "Paques"
+    ],
+    "explanation": "Lapin et œufs en chocolat.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r122",
+    "symbols": "🎃👻",
+    "theme": "Fêtes",
+    "theme_emoji": "🎉",
+    "hint": "Des bonbons ou un sort",
+    "answer": "Halloween",
+    "accepted_answers": [],
+    "explanation": "Citrouilles et fantômes du 31 octobre.",
+    "difficulty": "facile",
+    "enabled": true
+  },
+  {
+    "id": "r123",
+    "symbols": "🌍🌡️🔥",
+    "theme": "Science",
+    "theme_emoji": "🔭",
+    "hint": "Le climat change",
+    "answer": "Réchauffement climatique",
+    "accepted_answers": [
+      "Rechauffement climatique",
+      "Le réchauffement climatique"
+    ],
+    "explanation": "La Terre se réchauffe.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r124",
+    "symbols": "🌍🌑☀️",
+    "theme": "Science",
+    "theme_emoji": "🔭",
+    "hint": "Le jour devient nuit",
+    "answer": "Éclipse",
+    "accepted_answers": [
+      "Eclipse",
+      "Une éclipse",
+      "Éclipse solaire"
+    ],
+    "explanation": "La Lune passe devant le Soleil.",
+    "difficulty": "moyen",
+    "enabled": true
+  },
+  {
+    "id": "r125",
+    "symbols": "⭐💨🌌",
+    "theme": "Nature",
+    "theme_emoji": "🌿",
+    "hint": "On fait un vœu",
+    "answer": "Étoile filante",
+    "accepted_answers": [
+      "Etoile filante",
+      "Une étoile filante"
+    ],
+    "explanation": "Une étoile qui file dans le ciel.",
+    "difficulty": "facile",
+    "enabled": true
+  }
+]

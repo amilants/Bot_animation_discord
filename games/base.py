@@ -29,6 +29,9 @@ class GameResult:
     scores: dict[int, float]
     winners: list[int]
     summary: str  # texte affiché dans l'annonce des résultats
+    # Joueurs ayant réellement joué : eux seuls reçoivent l'XP de participation.
+    # None = tous les inscrits (comportement historique des premiers jeux).
+    active: list[int] | None = None
 
 
 @dataclass
@@ -95,8 +98,24 @@ class Game:
     # Actions qui répondent par un formulaire (modal) : elles ne doivent pas être différées.
     modal_actions: frozenset[str] = frozenset()
 
+    # Inscriptions. Les valeurs par défaut reproduisent le comportement d'origine :
+    # inscriptions ouvertes jusqu'au signal du lanceur ou jusqu'à ce que ce soit complet.
+    min_players = 1  # en dessous, la partie ne démarre pas (annulée à la clôture des inscriptions)
+    default_places = 0  # places si le lanceur n'en indique pas (0 = illimité)
+    max_places = 0  # plafond de places (0 = aucun)
+    registration_seconds: int | None = None  # durée des inscriptions ; None = jusqu'au signal
+
     def __init__(self, data_dir: Path) -> None:
         self.data_dir = data_dir
+
+    def places_for(self, requested: int) -> int:
+        """Nombre de places réel à partir de l'option « places » de /animation lancer."""
+        places = requested or self.default_places
+        if self.max_places:
+            places = min(places or self.max_places, self.max_places)
+        if places and places < self.min_players:
+            places = self.min_players
+        return places
 
     def clamp_duration(self, duration: int | None) -> int:
         if duration is None:

@@ -17,7 +17,7 @@ GAME_CHOICES = [
     app_commands.Choice(name=cls.name, value=cls.key) for cls in GAME_CLASSES if cls.key not in DISABLED_GAMES
 ]
 UPCOMING = (
-    "Qui suis-je ?, Duel, Dernier survivant, Contrat mystère, Bingo RP, Mallette disparue, "
+    "Qui suis-je ?, Dernier survivant, Contrat mystère, Bingo RP, Mallette disparue, "
     "Le traître, Assassin secret, Marché noir, Fashion Week, Awards et événements saisonniers."
 )
 DENIED = "⛔ Réservé aux organisateurs (rôle organisateur ou permission « Gérer le serveur »)."

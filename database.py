@@ -389,6 +389,7 @@ class Database:
         now: float,
         xp_participation: int,
         xp_win: int,
+        xp_eligible: Iterable[int] | None = None,
     ) -> list[int] | None:
         """Clôture une partie une seule fois : scores, XP et récompenses en attente.
 
@@ -417,12 +418,15 @@ class Database:
                 )
             ]
             winner_ids = [uid for uid in dict.fromkeys(winners) if uid in set(participants)]
+            eligible = set(participants) if xp_eligible is None else set(xp_eligible) | set(winner_ids)
             for uid in participants:
                 is_winner = uid in winner_ids
                 await tx.execute(
                     "UPDATE participants SET score = ?, status = ? WHERE event_id = ? AND user_id = ?",
                     (float(scores.get(uid, 0)), "winner" if is_winner else "joined", event_id, uid),
                 )
+                if uid not in eligible:
+                    continue  # inscrit mais n'a rien joué : ni XP ni partie comptée
                 xp = xp_participation + (xp_win if is_winner else 0)
                 await tx.execute(
                     """

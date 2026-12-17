@@ -26,6 +26,7 @@ Python 3.10 ou plus récent requis.
 |---|---|---|
 | 1. Socle | Connexion, SQLite et migrations, configuration par serveur, permissions | ✅ |
 | 2. MVP | Quiz, Juste prix, Boîte mystère, inscriptions, scores, XP, récompenses | ✅ |
+| 2 bis. Multijoueur | Pierre-papier-ciseaux (duel, tournoi), Rébus, Petit bac | ✅ |
 | 3. RP | Contrats mystères, `/mission`, `/preuve`, `/validation`, bingo, mallette | 🔜 |
 | 4 à 6 | Multijoueur, votes, saisonniers, programmation automatique | 🔜 |
 
@@ -43,8 +44,10 @@ ui.py                Bouton persistant AnimButton, embeds d'annonce et de classe
 utils.py             Fuseaux horaires, formats
 games/engine.py      Cycle de vie : registration → running → finished | cancelled
 games/base.py        Interface d'un jeu (start, on_deadline, on_action, on_cancel)
-games/quiz.py, price.py, mystery_box.py
-cogs/                Commandes slash : admin, backup, games, leaderboard, rewards
+games/quiz.py, price.py, mystery_box.py, rps.py, rebus.py, petit_bac.py
+games/normalize.py   Normalisation des réponses libres (accents, casse, ponctuation)
+cogs/                Commandes slash : admin, backup, games, leaderboard, rewards ;
+                     annonces ponctuelles, réponse automatique aux messages privés
 data/                Contenus modifiables (questions, objets, boîtes) et base SQLite
 tests/               Tests unitaires et parties simulées
 ```
@@ -63,3 +66,6 @@ tests/               Tests unitaires et parties simulées
 
 **Ajouter un jeu :** créer une sous-classe de `games.base.Game` (méthodes `start`, `on_deadline` et
 `on_action`), l'ajouter à `GAME_CLASSES` dans `games/__init__.py`. Elle apparaît alors dans `/animation lancer`.
+Réglages facultatifs d'inscription par jeu : `min_players`, `default_places`, `max_places`,
+`registration_seconds` (par défaut : comportement d'origine, inscriptions ouvertes jusqu'au signal).
+Un jeu peut renseigner `GameResult.active` pour réserver l'XP de participation aux joueurs ayant joué.

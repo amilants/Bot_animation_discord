@@ -25,7 +25,8 @@ from ui import AnimButton, send_ephemeral
 log = logging.getLogger("bot")
 
 EXTENSIONS = (
-    ("cogs.admin", "cogs.backup", "cogs.games", "cogs.leaderboard", "cogs.moderation")
+    ("cogs.admin", "cogs.announcements", "cogs.backup", "cogs.direct_messages", "cogs.games", "cogs.leaderboard",
+     "cogs.moderation")
     + (("cogs.rewards",) if REWARDS_ENABLED else ())  # /recompenses et /recompense masquées si désactivées
     + (("cogs.invites",) if INVITES_ENABLED else ())  # message automatique invitant à jouer
 )

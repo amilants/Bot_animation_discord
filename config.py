@@ -34,6 +34,9 @@ REWARDS_ENABLED = False
 INVITES_ENABLED = True
 INVITE_INTERVAL_HOURS = 4
 
+# Personne à contacter, indiquée dans la réponse automatique aux messages privés envoyés au bot.
+SUPPORT_CONTACT = "Khaez HARLOW"
+
 # Sauvegardes automatiques de la base SQLite (dossier data/backups/).
 # Une copie toutes les BACKUP_INTERVAL_HOURS heures (et une à chaque démarrage du bot) ;
 # les copies plus vieilles que BACKUP_RETENTION_DAYS jours sont supprimées automatiquement.
