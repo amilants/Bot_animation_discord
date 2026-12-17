@@ -29,6 +29,149 @@ def brand(embed: discord.Embed, module: str) -> discord.Embed:
     return embed
 
 
+# ------------------------------------------------------------ Components V2
+# Les messages sont composés comme des embeds (titre, description, champs, pied de page),
+# puis convertis en une carte Components V2 au moment de l'envoi. Les boutons gardent
+# leurs custom_id : AnimButton (persistant) fonctionne à l'identique dans la carte.
+COMPONENTS_V2 = True
+V2_TEXT_LIMIT = 4000  # total des textes d'un message Components V2
+V2_COMPONENT_LIMIT = 40  # nombre total de composants (imbriqués compris)
+
+
+def _shrink(texts: list[str], limit: int) -> list[str]:
+    """Raccourcit le plus long bloc jusqu'à respecter la limite totale de caractères."""
+    texts = list(texts)
+    while sum(len(t) for t in texts) > limit:
+        i = max(range(len(texts)), key=lambda k: len(texts[k]))
+        excess = sum(len(t) for t in texts) - limit
+        texts[i] = texts[i][: max(1, len(texts[i]) - excess - 1)].rstrip() + "…"
+    return texts
+
+
+def _button_rows(view: discord.ui.View | None) -> list[discord.ui.ActionRow]:
+    """Regroupe les éléments d'une vue classique en rangées (5 de large au plus)."""
+    if view is None:
+        return []
+    rows: dict[int, list] = {}
+    current, width = 0, 0
+    for item in view.children:
+        w = getattr(item, "width", 1)
+        if item.row is not None:
+            rows.setdefault(item.row, []).append(item)
+            continue
+        if width + w > 5:
+            current, width = current + 1, 0
+        while current in rows and sum(getattr(i, "width", 1) for i in rows[current]) + w > 5:
+            current += 1
+        rows.setdefault(current, []).append(item)
+        width += w
+    result = []
+    for key in sorted(rows):
+        row = discord.ui.ActionRow()
+        for item in rows[key]:
+            row.add_item(item)
+        result.append(row)
+    return result
+
+
+def to_layout(embed: discord.Embed, view: discord.ui.View | None = None) -> discord.ui.LayoutView:
+    """Carte Components V2 équivalente à l'embed (et à ses boutons)."""
+    ui = discord.ui
+    head = []
+    if embed.author and embed.author.name:
+        head.append(f"-# {embed.author.name}")
+    if embed.title:
+        head.append(f"## {embed.title}")
+    header = "\n".join(head)
+    description = embed.description or ""
+    fields = [f for f in embed.fields if (f.name or "").strip("\u200b ") or (f.value or "").strip("\u200b ")]
+    field_texts = []
+    group: list = []
+
+    def flush() -> None:
+        if group:
+            field_texts.append("\n".join(f"**{f.name}** · {f.value}" if "\n" not in f.value
+                                          else f"**{f.name}**\n{f.value}" for f in group))
+            group.clear()
+
+    for f in fields:
+        if f.inline:
+            group.append(f)
+        else:
+            flush()
+            field_texts.append(f"**{f.name}**\n{f.value}")
+    flush()
+    footer = ""
+    if embed.footer and embed.footer.text:
+        footer = f"-# {embed.footer.text}"
+    if embed.timestamp:
+        footer = (footer + " · " if footer else "-# ") + discord_ts(embed.timestamp.timestamp(), "f")
+
+    texts = _shrink([header, description, *field_texts, footer], V2_TEXT_LIMIT - 10)  # marge : sauts de ligne ajoutés
+    header, description, footer = texts[0], texts[1], texts[-1]
+    field_texts = texts[2:-1]
+
+    container = ui.Container(accent_colour=embed.colour.value if embed.colour else None)
+    top = "\n".join(t for t in (header, description) if t) or "\u200b"
+    thumbnail = embed.thumbnail.url if embed.thumbnail else None
+    if thumbnail:
+        container.add_item(ui.Section(ui.TextDisplay(top), accessory=ui.Thumbnail(thumbnail)))
+    else:
+        container.add_item(ui.TextDisplay(top))
+    if embed.image and embed.image.url:
+        container.add_item(ui.MediaGallery(discord.MediaGalleryItem(embed.image.url)))
+    for i, text in enumerate(field_texts):
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large if i == 0 else discord.SeparatorSpacing.small,
+                                        visible=i == 0))
+        container.add_item(ui.TextDisplay(text))
+    if footer:
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        container.add_item(ui.TextDisplay(footer))
+    for row in _button_rows(view):
+        container.add_item(row)
+    layout = ui.LayoutView(timeout=None)
+    layout.add_item(container)
+    layout.source_embed = embed  # type: ignore[attr-defined]  (tests : contenu d'origine)
+    layout.source_view = view  # type: ignore[attr-defined]
+    return layout
+
+
+def v2_kwargs(kwargs: dict[str, Any], *, edit: bool = False) -> dict[str, Any]:
+    """Remplace embed + view par une carte Components V2 (le reste des paramètres est conservé)."""
+    if not COMPONENTS_V2 or kwargs.get("embed") is None:
+        return kwargs
+    out = dict(kwargs)
+    embed = out.pop("embed")
+    out["view"] = to_layout(embed, out.pop("view", None))
+    if edit:
+        out["embed"] = None  # un ancien message à embed devient une carte
+    return out
+
+
+def remove_button_rows(layout: discord.ui.LayoutView) -> discord.ui.LayoutView:
+    """Retire les rangées de boutons d'une carte (fin de manche, annulation)."""
+    def strip(parent) -> None:
+        for child in list(parent.children):
+            if isinstance(child, discord.ui.ActionRow):
+                parent.remove_item(child)
+            elif hasattr(child, "children"):
+                strip(child)
+    strip(layout)
+    return layout
+
+
+async def edit_card(message: Any, **kwargs: Any) -> None:
+    """Modifie un message ; `view=None` seul sur une carte V2 retire uniquement les boutons."""
+    if COMPONENTS_V2 and set(kwargs) == {"view"} and kwargs["view"] is None and hasattr(message, "fetch"):
+        full = await message.fetch()
+        flags = getattr(full, "flags", None)
+        if flags is not None and getattr(flags, "components_v2", False):
+            layout = discord.ui.LayoutView.from_message(full, timeout=None)
+            await message.edit(view=remove_button_rows(layout))
+            return
+    await message.edit(**v2_kwargs(kwargs, edit=True))
+
+
 STATUS_LABELS = {
     "draft": "📝 Brouillon",
     "registration": "🟢 Inscriptions ouvertes",
@@ -64,6 +207,8 @@ async def send_ephemeral(
         kwargs["content"] = content
     if embed is not None:
         kwargs["embed"] = embed
+        if content is None:
+            kwargs = v2_kwargs(kwargs)
     if interaction.response.is_done():
         await interaction.followup.send(**kwargs)
     else:
@@ -137,11 +282,11 @@ class AnimButton(
 
 
 def progress_bar(value: float, total: float, size: int = 10) -> str:
-    """Barre de progression à dix segments, par exemple ■■■■□□□□□□ (proportion bornée entre 0 et 1)."""
+    """Barre de progression à dix segments, par exemple ▰▰▰▰▱▱▱▱▱▱ (proportion bornée entre 0 et 1)."""
     if total <= 0:
         return ""
     filled = round(size * max(0.0, min(value, total)) / total)
-    return "■" * filled + "□" * (size - filled)
+    return "▰" * filled + "▱" * (size - filled)
 
 
 def mention_list(user_ids: list[int], limit: int = 20, sep: str = " · ") -> str:

@@ -8,7 +8,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from config import REWARDS_ENABLED, XP_PARTICIPATION, XP_PER_LEVEL, XP_WIN
-from ui import REWARD_LABELS, SUNSHINE, leaderboard_embed, progress_bar
+from ui import REWARD_LABELS, SUNSHINE, leaderboard_embed, progress_bar, v2_kwargs
 from utils import format_amount, level_for_xp, month_start_ts
 
 
@@ -75,7 +75,7 @@ class LeaderboardCog(commands.Cog):
         embed = await leaderboard_embed(db, interaction.guild_id, periode.value if periode else "mensuel", cfg["timezone"])
         # Public uniquement dans le salon des animations ; ailleurs, réponse visible par le seul demandeur.
         public = cfg["channel_id"] is None or interaction.channel_id == cfg["channel_id"]
-        await interaction.response.send_message(embed=embed, ephemeral=not public)
+        await interaction.response.send_message(**v2_kwargs({"embed": embed, "ephemeral": not public}))
 
     @app_commands.command(name="profil", description="Voir ton XP, ton niveau et tes victoires")
     @app_commands.describe(membre="Membre à consulter (toi par défaut)")

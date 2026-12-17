@@ -12,6 +12,7 @@ from games.normalize import first_letter, normalize
 from games.petit_bac import pick_round, score_round, vote_decision
 from games.rebus import is_correct, load_rebus
 from games.rps import draw_bracket, next_pairs, outcome
+from tests import fakes
 from tests.fakes import Clock, FakeBot, FakeChannel, FakeInteraction
 
 GUILD = 1
@@ -101,6 +102,9 @@ class MultiplayerGameTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncTearDown(self) -> None:
         await self.db.close()
+        for layout in fakes.LAYOUTS:
+            fakes.check_layout(self, layout)
+        fakes.LAYOUTS.clear()
         for message in self.channel.sent:  # tous les embeds respectent les limites de Discord
             for payload in [message.kwargs, *message.edits]:
                 embed = payload.get("embed")
@@ -445,7 +449,7 @@ class DirectMessageTests(unittest.IsolatedAsyncioTestCase):
 
         class Channel:
             async def send(self, **kwargs):
-                sent.append(kwargs["embed"])
+                sent.append(fakes._unwrap(kwargs)["embed"])
 
         def message(author_id: int, *, guild=None, bot=False):
             return SimpleNamespace(guild=guild, author=SimpleNamespace(id=author_id, bot=bot), channel=Channel())

@@ -6,6 +6,7 @@ from config import DATA_DIR
 from database import Database
 from games import build_registry
 from games.engine import Engine
+from tests import fakes
 from tests.fakes import Clock, FakeBot, FakeChannel, FakeInteraction
 
 GUILD = 1
@@ -24,6 +25,9 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncTearDown(self) -> None:
         await self.db.close()
+        for layout in fakes.LAYOUTS:
+            fakes.check_layout(self, layout)
+        fakes.LAYOUTS.clear()
         self.assert_embeds_valid()
 
     def assert_embeds_valid(self) -> None:

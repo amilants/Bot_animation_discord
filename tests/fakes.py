@@ -5,17 +5,43 @@ import itertools
 from types import SimpleNamespace
 
 _ids = itertools.count(1000)
+LAYOUTS: list = []  # toutes les cartes Components V2 produites (vérifiées en fin de test)
+
+
+def _unwrap(kwargs: dict) -> dict:
+    """Carte V2 → embed et vue d'origine, pour que les tests lisent le contenu comme avant."""
+    view = kwargs.get("view")
+    if hasattr(view, "source_embed"):
+        LAYOUTS.append(view)
+        kwargs = {**kwargs, "embed": view.source_embed, "view": view.source_view, "layout": view}
+    return kwargs
+
+
+def check_layout(test, layout) -> None:
+    """Limites Discord d'un message Components V2."""
+    def walk(components):
+        for c in components:
+            yield c
+            yield from walk(c.get("components", []))
+            if "accessory" in c:
+                yield c["accessory"]
+    items = list(walk(layout.to_components()))
+    test.assertLessEqual(len(items), 40)
+    test.assertLessEqual(sum(len(c.get("content", "")) for c in items), 4000)
+    for c in items:
+        if c.get("type") == 1:
+            test.assertLessEqual(len(c["components"]), 5)
 
 
 class FakeMessage:
     def __init__(self, channel: "FakeChannel", kwargs: dict) -> None:
         self.id = next(_ids)
         self.channel = channel
-        self.kwargs = kwargs
+        self.kwargs = _unwrap(kwargs)
         self.edits: list[dict] = []
 
     async def edit(self, **kwargs) -> None:
-        self.edits.append(kwargs)
+        self.edits.append(_unwrap(kwargs))
 
     async def delete(self) -> None:
         self.channel.sent.remove(self)
@@ -65,6 +91,7 @@ class FakeResponse:
         return self._done
 
     async def send_message(self, content=None, **kwargs) -> None:
+        _unwrap(kwargs)
         self.messages.append(content)
         self._done = True
 

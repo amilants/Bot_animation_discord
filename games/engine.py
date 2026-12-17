@@ -24,6 +24,8 @@ from database import ACTIVE_STATUSES, Database
 from games.base import Game, GameContext, GameResult
 from permissions import START_DENIED, can_start
 from ui import (
+    edit_card,
+    v2_kwargs,
     NEUTRAL,
     SUCCESS,
     SUNSHINE,
@@ -99,9 +101,8 @@ class Engine:
         view = announcement_view(event)
         try:
             channel = await self.get_channel(event["channel_id"])
-            await channel.get_partial_message(event["message_id"]).edit(
-                embed=announcement_embed(event, game, participants), view=view
-            )
+            await edit_card(channel.get_partial_message(event["message_id"]),
+                            embed=announcement_embed(event, game, participants), view=view)
         except discord.HTTPException as exc:
             log.warning("Annonce #%s non mise à jour : %s", event_id, exc)
         finally:
@@ -140,7 +141,7 @@ class Engine:
         assert event is not None
         view = announcement_view(event)
         try:
-            message = await channel.send(embed=announcement_embed(event, game, []), view=view)
+            message = await channel.send(**v2_kwargs({"embed": announcement_embed(event, game, []), "view": view}))
         except discord.HTTPException:
             await self.db.cancel_event(event_id, self.clock())
             raise
@@ -288,7 +289,7 @@ class Engine:
         embed.set_footer(text=f"{game.name} · Animation #{ctx.event_id} · /profil · /classement")
         try:
             channel = await self.get_channel(event["channel_id"])
-            await channel.send(embed=embed)
+            await channel.send(**v2_kwargs({"embed": embed}))
         except discord.HTTPException as exc:
             log.warning("Résultats #%s non publiés : %s", ctx.event_id, exc)
         await self.refresh_announcement(ctx.event_id)
@@ -324,7 +325,7 @@ class Engine:
                 color=NEUTRAL,
             )
             brand(embed, f"{name} · Animation #{event_id}")
-            await channel.send(embed=embed)
+            await channel.send(**v2_kwargs({"embed": embed}))
         except discord.HTTPException as exc:
             log.warning("Annonce d'annulation #%s non publiée : %s", event_id, exc)
         await self.refresh_announcement(event_id)

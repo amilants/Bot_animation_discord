@@ -11,7 +11,7 @@ from config import DISABLED_GAMES, REWARDS_ENABLED, XP_PARTICIPATION, XP_PER_LEV
 from database import ACTIVE_STATUSES
 from games import GAME_CLASSES
 from permissions import START_DENIED, can_start, is_organizer
-from ui import STATUS_LABELS, SUNSHINE, brand, send_ephemeral
+from ui import STATUS_LABELS, SUNSHINE, brand, send_ephemeral, v2_kwargs
 
 GAME_CHOICES = [
     app_commands.Choice(name=cls.name, value=cls.key) for cls in GAME_CLASSES if cls.key not in DISABLED_GAMES
@@ -172,7 +172,7 @@ class GamesCog(commands.Cog):
         if not (perms.view_channel and perms.send_messages and perms.embed_links):
             await send_ephemeral(interaction, "Je n'ai pas la permission d'écrire dans ce salon.")
             return
-        await channel.send(embed=self._presentation_embed(guild))
+        await channel.send(**v2_kwargs({"embed": self._presentation_embed(guild)}))
         await send_ephemeral(interaction, "✅ Présentation publiée. Pense à l'épingler 📌")
 
     # ------------------------------------------------------------ /participer

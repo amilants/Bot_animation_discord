@@ -13,7 +13,7 @@ import discord
 from discord.ext import commands
 
 from config import SUPPORT_CONTACT
-from ui import SUNSHINE, brand
+from ui import SUNSHINE, brand, v2_kwargs
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ class DirectMessagesCog(commands.Cog):
         if not self.should_reply(message.author.id):
             return
         try:
-            await message.channel.send(embed=support_embed())
+            await message.channel.send(**v2_kwargs({"embed": support_embed()}))
         except discord.HTTPException as exc:
             log.warning("Réponse automatique en MP impossible : %s", exc)
 

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 import discord
 
-from ui import send_ephemeral, stop_view
+from ui import edit_card, send_ephemeral, stop_view, v2_kwargs
 
 if TYPE_CHECKING:
     from database import Database
@@ -63,14 +63,14 @@ class GameContext:
 
     async def send(self, **kwargs: Any) -> discord.Message:
         channel = await self.engine.get_channel(self.event["channel_id"])
-        message = await channel.send(**kwargs)
+        message = await channel.send(**v2_kwargs(kwargs))
         stop_view(kwargs.get("view"))
         return message
 
     async def edit_message(self, message_id: int, **kwargs: Any) -> None:
         try:
             channel = await self.engine.get_channel(self.event["channel_id"])
-            await channel.get_partial_message(message_id).edit(**kwargs)
+            await edit_card(channel.get_partial_message(message_id), **kwargs)
             stop_view(kwargs.get("view"))
         except discord.HTTPException as exc:
             log.warning("Impossible de modifier le message %s : %s", message_id, exc)

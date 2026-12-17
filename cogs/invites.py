@@ -15,7 +15,7 @@ import discord
 from discord.ext import commands, tasks
 
 from config import DISABLED_GAMES, INVITE_INTERVAL_HOURS
-from ui import SUNSHINE, brand
+from ui import SUNSHINE, brand, v2_kwargs
 
 log = logging.getLogger(__name__)
 
@@ -103,7 +103,7 @@ class InvitesCog(commands.Cog):
                 pass
 
         games = [g for g in engine.games.values() if g.key not in DISABLED_GAMES]
-        message = await channel.send(embed=build_invite_embed(games))
+        message = await channel.send(**v2_kwargs({"embed": build_invite_embed(games)}))
         await db.update_config(guild_id, last_invite_at=now, last_invite_message_id=message.id)
         self._sent_since_start.add(guild_id)
         log.info("Invitation à jouer envoyée sur le serveur %s.", guild_id)

@@ -12,12 +12,14 @@ import discord
 from discord.ext import commands, tasks
 
 from config import DISABLED_GAMES
-from ui import SUNSHINE, brand
+import ui
+from ui import SUNSHINE, brand, v2_kwargs
 
 log = logging.getLogger(__name__)
 
 HISTORY_KEY = "annonce"
-NEW_GAMES_ID = "nouveaux_jeux_2026_12"
+# Identifiant changé pour republier l'annonce une fois, au nouveau format (Components V2).
+NEW_GAMES_ID = "nouveaux_jeux_2026_12_v2"
 NEW_GAMES = ("pierre_papier_ciseaux", "rebus", "petit_bac")
 
 
@@ -47,6 +49,7 @@ def new_games_embed(games: list) -> discord.Embed:
 class AnnouncementsCog(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
+        self._warned_unconfigured = False
 
     async def cog_load(self) -> None:
         self.announce_loop.start()
@@ -61,7 +64,12 @@ class AnnouncementsCog(commands.Cog):
                      if key in NEW_GAMES and key not in DISABLED_GAMES]
             if not games:
                 return
-            for config in await self.bot.db.configured_guilds():  # type: ignore[attr-defined]
+            configs = await self.bot.db.configured_guilds()  # type: ignore[attr-defined]
+            if not configs and not self._warned_unconfigured:
+                self._warned_unconfigured = True
+                log.warning("Annonce des nouveaux jeux en attente : aucun salon d'animations configuré "
+                            "(utilise /config salon).")
+            for config in configs:
                 try:
                     await self.announce_once(config, games)
                 except Exception:
@@ -79,12 +87,25 @@ class AnnouncementsCog(commands.Cog):
         if NEW_GAMES_ID in await db.content_last_used(guild_id, HISTORY_KEY):
             return False  # déjà publiée sur ce serveur
         channel = self.bot.get_channel(config["channel_id"])
+        if channel is None:
+            try:
+                channel = await self.bot.fetch_channel(config["channel_id"])
+            except Exception:
+                channel = None
         if channel is None or not hasattr(channel, "permissions_for"):
+            log.warning("Annonce des nouveaux jeux en attente sur le serveur %s : salon %s introuvable "
+                        "(refais /config salon).", guild_id, config["channel_id"])
             return False
         perms = channel.permissions_for(channel.guild.me)
-        if not (perms.view_channel and perms.send_messages and perms.embed_links):
+        needed = {"Voir le salon": perms.view_channel, "Envoyer des messages": perms.send_messages}
+        if not ui.COMPONENTS_V2:
+            needed["Intégrer des liens"] = perms.embed_links
+        missing = [name for name, ok in needed.items() if not ok]
+        if missing:
+            log.warning("Annonce des nouveaux jeux en attente sur le serveur %s : permission(s) manquante(s) "
+                        "dans #%s : %s.", guild_id, getattr(channel, "name", channel.id), ", ".join(missing))
             return False
-        await channel.send(embed=new_games_embed(games))
+        await channel.send(**v2_kwargs({"embed": new_games_embed(games)}))
         await db.mark_content_used(guild_id, HISTORY_KEY, [NEW_GAMES_ID], self.bot.engine.clock())  # type: ignore[attr-defined]
         log.info("Annonce des nouveaux jeux publiée sur le serveur %s.", guild_id)
         return True
