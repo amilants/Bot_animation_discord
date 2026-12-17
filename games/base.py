@@ -108,6 +108,14 @@ class Game:
     def __init__(self, data_dir: Path) -> None:
         self.data_dir = data_dir
 
+    async def launch_error(self, db: "Database", guild_id: int, channel_id: int) -> str | None:
+        """Refus éventuel du lancement (par exemple une seule partie de ce jeu par salon)."""
+        return None
+
+    async def join_error(self, db: "Database", event: dict, user_id: int) -> str | None:
+        """Refus éventuel d'une inscription (par exemple un joueur déjà dans une autre partie)."""
+        return None
+
     def places_for(self, requested: int) -> int:
         """Nombre de places réel à partir de l'option « places » de /animation lancer."""
         places = requested or self.default_places

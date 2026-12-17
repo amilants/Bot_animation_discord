@@ -280,6 +280,12 @@ class GamesCog(commands.Cog):
             )
             return
 
+        error = await self.bot.engine.games[jeu.value].launch_error(  # type: ignore[attr-defined]
+            self.bot.db, guild.id, channel.id)  # type: ignore[attr-defined]
+        if error:
+            await send_ephemeral(interaction, error)
+            return
+
         await interaction.response.defer(ephemeral=True, thinking=True)
         try:
             event = await self.bot.engine.create_event(  # type: ignore[attr-defined]

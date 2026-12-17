@@ -22,8 +22,10 @@ import discord
 from config import REWARDS_ENABLED, XP_PARTICIPATION, XP_WIN
 from database import ACTIVE_STATUSES, Database
 from games.base import Game, GameContext, GameResult
-from permissions import START_DENIED, can_start
+from permissions import START_DENIED, can_start, is_organizer
 from ui import (
+    ERROR,
+    AnimButton,
     edit_card,
     v2_kwargs,
     NEUTRAL,
@@ -337,6 +339,12 @@ class Engine:
         if event is None or event["guild_id"] != interaction.guild_id:
             await send_ephemeral(interaction, JOIN_MESSAGES["not_found"])
             return
+        game = self.games.get(event["game_type"])
+        if game is not None and event["status"] == "registration":
+            error = await game.join_error(self.db, event, interaction.user.id)
+            if error:
+                await send_ephemeral(interaction, error)
+                return
         result = await self.db.join_event(event_id, interaction.user.id, self.clock())
         if result != "joined":
             await send_ephemeral(interaction, JOIN_MESSAGES[result])
@@ -383,6 +391,8 @@ class Engine:
             await self.leave(interaction, event_id)
         elif action == "start":
             await self._start_from_button(interaction, event)
+        elif action == "interrupt":
+            await self._interrupt_from_button(interaction, event, game, confirmed=arg == "ok")
         elif action == "rules":
             embed = discord.Embed(title=f"{game.emoji} {game.name}",
                                   description=f"{game.short}\n\n{game.rules}", color=SUNSHINE)
@@ -401,6 +411,43 @@ class Engine:
             await self.run_game_action(
                 interaction, event_id, lambda ctx: game.on_action(ctx, interaction, action, arg)
             )
+
+    async def _interrupt_from_button(self, interaction: discord.Interaction, event: dict, game: Game,
+                                     *, confirmed: bool) -> None:
+        """Bouton « Interrompre » (rôle animateur) : annule la partie, sans XP, après confirmation."""
+        config = await self.db.get_config(event["guild_id"])
+        role_id = config.get("organizer_role_id")
+        if role_id:
+            allowed = any(role.id == role_id for role in getattr(interaction.user, "roles", []))
+        else:  # rôle animateur pas encore configuré : administrateurs du serveur
+            allowed = is_organizer(interaction.user, config)
+        if not allowed:
+            await send_ephemeral(interaction, "⛔ Seul le rôle animateur peut interrompre une partie.")
+            return
+        if event["status"] not in ACTIVE_STATUSES:
+            await send_ephemeral(interaction, "Cette partie est déjà terminée.")
+            return
+        if not confirmed:
+            view = discord.ui.View(timeout=None)
+            view.add_item(AnimButton(event["id"], "interrupt", "ok", label="Oui, interrompre", emoji="⛔",
+                                     style=discord.ButtonStyle.danger))
+            embed = discord.Embed(
+                title="Interrompre la partie ?",
+                description=(f"La partie **{game.name} #{event['id']}** sera annulée pour tous les joueurs : "
+                             "aucune XP ni victoire ne sera attribuée."),
+                color=ERROR,
+            )
+            brand(embed, "Modération")
+            kwargs = v2_kwargs({"embed": embed, "view": view, "ephemeral": True})
+            if interaction.response.is_done():
+                await interaction.followup.send(**kwargs)
+            else:
+                await interaction.response.send_message(**kwargs)
+            stop_view(view)
+            return
+        done = await self.cancel(event["id"], actor_id=interaction.user.id,
+                                 reason="Partie interrompue par un animateur (partie test : correction en cours).")
+        await send_ephemeral(interaction, "⛔ Partie interrompue." if done else "Cette partie est déjà terminée.")
 
     async def _start_from_button(self, interaction: discord.Interaction, event: dict) -> None:
         config = await self.db.get_config(event["guild_id"])

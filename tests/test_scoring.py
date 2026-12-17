@@ -107,7 +107,7 @@ class DataFilesTests(unittest.TestCase):
     def test_registry_loads_data(self):
         games = build_registry(DATA_DIR)
         self.assertEqual(set(games), {"quiz", "juste_prix", "boite_mystere",
-                                      "pierre_papier_ciseaux", "rebus", "petit_bac"})
+                                      "pierre_papier_ciseaux", "rebus", "petit_bac", "loup_garou"})
         self.assertGreaterEqual(len(games["quiz"].questions), 10)
         self.assertEqual(games["quiz"].build_config(5)["duration"], 10)  # bornage
         self.assertEqual(games["quiz"].build_config(None)["duration"], 20)

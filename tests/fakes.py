@@ -84,6 +84,7 @@ class FakeBot:
 class FakeResponse:
     def __init__(self) -> None:
         self.messages: list[str | None] = []
+        self.payloads: list[dict] = []
         self.modal = None
         self._done = False
 
@@ -91,7 +92,7 @@ class FakeResponse:
         return self._done
 
     async def send_message(self, content=None, **kwargs) -> None:
-        _unwrap(kwargs)
+        self.payloads.append(_unwrap(kwargs))
         self.messages.append(content)
         self._done = True
 
