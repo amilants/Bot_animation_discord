@@ -8,8 +8,53 @@ from discord import app_commands
 from discord.ext import commands
 
 from config import REWARDS_ENABLED, XP_PARTICIPATION, XP_PER_LEVEL, XP_WIN
-from ui import REWARD_LABELS, SUNSHINE, brand, leaderboard_embed, progress_bar, send_ephemeral
+from ui import REWARD_LABELS, SUNSHINE, leaderboard_embed, progress_bar
 from utils import format_amount, level_for_xp, month_start_ts
+
+
+def profile_layout(*, name: str, avatar_url: str, level: int, progress: int, played: int, wins: int,
+                   xp: int, monthly: int, totals: list) -> discord.ui.LayoutView:
+    """Carte de profil en Components V2 (essai) : un seul bloc à bordure Sunshine."""
+    win_rate = round(100 * wins / played) if played else 0
+    ui = discord.ui
+    header = ui.Section(
+        ui.TextDisplay("-# SUNSHINE • PROFIL"),
+        ui.TextDisplay(f"## {discord.utils.escape_markdown(name)[:100]}\n**Niveau {level}**"),
+        accessory=ui.Thumbnail(avatar_url),
+    )
+    container = ui.Container(
+        header,
+        ui.Separator(spacing=discord.SeparatorSpacing.large),
+        ui.TextDisplay(
+            "### Progression\n"
+            f"{progress_bar(progress, XP_PER_LEVEL)}  **{progress} / {XP_PER_LEVEL} XP**\n"
+            f"-# Encore {XP_PER_LEVEL - progress} XP avant le niveau {level + 1}"
+        ),
+        ui.Separator(),
+        ui.TextDisplay(
+            "### Statistiques\n"
+            f"🎮 **{played}** partie{'s' if played > 1 else ''} jouée{'s' if played > 1 else ''}\n"
+            f"🏆 **{wins}** victoire{'s' if wins > 1 else ''} · **{win_rate} %** de réussite"
+        ),
+        ui.Separator(),
+        ui.TextDisplay(
+            "### Expérience\n"
+            f"**{format_amount(xp)} XP** au total\n"
+            f"**{format_amount(monthly)} XP** ce mois-ci"
+        ),
+        accent_colour=SUNSHINE,
+    )
+    if totals:
+        lines = [f"{REWARD_LABELS[r['status']]} : **{format_amount(r['total'])} {r['currency']}** ({r['n']})"
+                 for r in totals]
+        container.add_item(ui.Separator())
+        container.add_item(ui.TextDisplay("### Récompenses\n" + "\n".join(lines)))
+    container.add_item(ui.Separator(visible=False, spacing=discord.SeparatorSpacing.small))
+    container.add_item(ui.TextDisplay(
+        f"-# +{XP_PARTICIPATION} XP par partie · +{XP_WIN} XP par victoire · /classement pour te comparer"))
+    view = ui.LayoutView(timeout=None)
+    view.add_item(container)
+    return view
 
 
 class LeaderboardCog(commands.Cog):
@@ -44,34 +89,16 @@ class LeaderboardCog(commands.Cog):
         level = level_for_xp(player["xp"])
         progress = player["xp"] % XP_PER_LEVEL
 
-        played, wins = player["games_played"], player["wins"]
-        win_rate = round(100 * wins / played) if played else 0
-
-        embed = discord.Embed(
-            title=discord.utils.escape_markdown(target.display_name)[:256],
-            description=(
-                f"**Niveau {level}**\n\n"
-                f"Progression\n{progress_bar(progress, XP_PER_LEVEL)} **{progress} / {XP_PER_LEVEL} XP**\n"
-                f"Encore {XP_PER_LEVEL - progress} XP avant le niveau {level + 1}"
-            ),
-            color=SUNSHINE,
-        )
-        brand(embed, "Profil")
-        embed.set_thumbnail(url=target.display_avatar.url)  # avatar réel, ou celui par défaut de Discord
-        embed.add_field(name="Parties jouées", value=f"**{played}**")
-        embed.add_field(name="Victoires", value=f"**{wins}**")
-        embed.add_field(name="Taux de victoire", value=f"**{win_rate} %**")
-        embed.add_field(name="XP totale", value=f"**{format_amount(player['xp'])} XP**")
-        embed.add_field(name="XP ce mois-ci", value=f"**{format_amount(monthly)} XP**")
-        embed.add_field(name="\u200b", value="\u200b")  # garde l'alignement sur trois colonnes
-
         totals = await db.reward_totals(interaction.guild_id, target.id) if REWARDS_ENABLED else []
-        if totals:
-            lines = [f"{REWARD_LABELS[r['status']]} : **{format_amount(r['total'])} {r['currency']}** ({r['n']})"
-                     for r in totals]
-            embed.add_field(name="Récompenses", value="\n".join(lines), inline=False)
-        embed.set_footer(text=f"+{XP_PARTICIPATION} XP par partie · +{XP_WIN} XP par victoire · /classement pour te comparer")
-        await send_ephemeral(interaction, embed=embed)
+        view = profile_layout(
+            name=target.display_name, avatar_url=target.display_avatar.url, level=level, progress=progress,
+            played=player["games_played"], wins=player["wins"], xp=player["xp"], monthly=monthly, totals=totals,
+        )
+        # Components V2 : le message ne contient que la vue (ni texte ni embed), toujours en privé.
+        if interaction.response.is_done():
+            await interaction.followup.send(view=view, ephemeral=True)
+        else:
+            await interaction.response.send_message(view=view, ephemeral=True)
 
 
 async def setup(bot: commands.Bot) -> None:
