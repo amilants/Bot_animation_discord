@@ -6,7 +6,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from permissions import is_admin
-from ui import send_ephemeral
+from ui import SUNSHINE, brand, send_ephemeral
 from utils import is_valid_timezone
 
 DENIED = "⛔ Réservé aux membres ayant la permission « Gérer le serveur »."
@@ -42,7 +42,8 @@ class AdminCog(commands.Cog):
         if not await self._admin_or_deny(interaction):
             return
         cfg = await self.bot.db.get_config(interaction.guild_id)  # type: ignore[attr-defined]
-        embed = discord.Embed(title="⚙️ Configuration", color=discord.Color.blurple())
+        embed = discord.Embed(title="Configuration du serveur", color=SUNSHINE)
+        brand(embed, "Configuration")
         embed.add_field(name="Salon des animations",
                         value=f"<#{cfg['channel_id']}>" if cfg["channel_id"] else "Salon où la commande est lancée")
         embed.add_field(name="Rôle organisateur",

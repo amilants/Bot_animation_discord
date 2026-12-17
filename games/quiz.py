@@ -8,7 +8,7 @@ from pathlib import Path
 import discord
 
 from games.base import NOT_REGISTERED, TOO_LATE, Game, GameContext, GameResult, answer_window_open
-from ui import AnimButton, medal, progress_bar, send_ephemeral
+from ui import SUCCESS, SUNSET, AnimButton, brand, medal, progress_bar, send_ephemeral
 from utils import discord_ts
 
 LETTER_EMOJIS = ["🇦", "🇧", "🇨", "🇩"]
@@ -125,12 +125,12 @@ class QuizGame(Game):
         else:
             choices = [f"{LETTER_EMOJIS[i]}  {choice}" for i, choice in enumerate(q["choices"])]
         embed = discord.Embed(
-            title=f"❓  QUESTION {rnd + 1} / {total}",
+            title=f"Question {rnd + 1} / {total}" + (" · Réponse" if reveal else ""),
             description=f"### {q['question']}\n\n" + "\n".join(choices),
-            color=discord.Color.green() if reveal else self.color,
+            color=SUCCESS if reveal else SUNSET,
         )
-        embed.set_author(name=f"Quiz · Animation #{ctx.event_id}  ·  {progress_bar(rnd + 1, total)}")
-        embed.set_footer(text="Une seule réponse par question · Réservé aux joueurs inscrits")
+        brand(embed, "Quiz")
+        embed.set_footer(text=f"{progress_bar(rnd + 1, total)} · Une seule réponse par question")
         return embed
 
     def _view(self, ctx: GameContext, rnd: int, q: dict, *, reveal: bool = False) -> discord.ui.View:
@@ -160,7 +160,7 @@ class QuizGame(Game):
         ctx.state["phase"] = "question"
         ctx.state["round_started"][str(rnd)] = ctx.now
         embed = self._embed(ctx, rnd, q)
-        embed.add_field(name="⏱️ Fin du chrono", value=discord_ts(deadline, "R"))
+        embed.add_field(name="Temps restant", value=discord_ts(deadline, "R"))
         message = await ctx.send(embed=embed, view=self._view(ctx, rnd, q))
         ctx.state["message_id"] = message.id
 
@@ -209,13 +209,13 @@ class QuizGame(Game):
         embed = self._embed(ctx, rnd, q, reveal=True)
         pct = round(100 * good / len(subs)) if subs else 0
         embed.add_field(
-            name="🎯 Bonnes réponses",
+            name="Bonnes réponses",
             value=f"**{good}** sur {len(subs)} réponse{'s' if len(subs) > 1 else ''}\n{progress_bar(good, max(len(subs), 1))} {pct} %",
         )
         if q.get("explanation"):
-            embed.add_field(name="💡 Le saviez-vous ?", value=str(q["explanation"])[:1024], inline=False)
+            embed.add_field(name="Le saviez-vous ?", value=str(q["explanation"])[:1024], inline=False)
         if rnd + 1 < len(ctx.state["questions"]):
-            embed.set_footer(text="Question suivante dans quelques secondes…")
+            embed.set_footer(text=f"{progress_bar(rnd + 1, len(ctx.state['questions']))} · Question suivante dans quelques secondes…")
         else:
             embed.set_footer(text="Dernière question ! Résultats juste en dessous.")
         await ctx.edit_message(ctx.state["message_id"], embed=embed, view=self._view(ctx, rnd, q, reveal=True))

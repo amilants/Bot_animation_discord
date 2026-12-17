@@ -11,7 +11,7 @@ from config import DISABLED_GAMES, REWARDS_ENABLED, XP_PARTICIPATION, XP_PER_LEV
 from database import ACTIVE_STATUSES
 from games import GAME_CLASSES
 from permissions import START_DENIED, can_start, is_organizer
-from ui import STATUS_LABELS, send_ephemeral
+from ui import STATUS_LABELS, SUNSHINE, brand, send_ephemeral
 
 GAME_CHOICES = [
     app_commands.Choice(name=cls.name, value=cls.key) for cls in GAME_CLASSES if cls.key not in DISABLED_GAMES
@@ -76,28 +76,27 @@ class GamesCog(commands.Cog):
     @app_commands.guild_only()
     async def jeux(self, interaction: discord.Interaction) -> None:
         embed = discord.Embed(
-            title="🎲  ANIMATIONS DISPONIBLES",
+            title="À quoi jouons-nous ?",
             description=(
-                "**Envie de jouer ?**\n"
-                "🚀 Lance une partie avec `/animation lancer`\n"
-                "✅ Rejoins une partie avec le bouton **Participer**\n"
-                "🏆 Grimpe au `/classement` et suis ta progression avec `/profil`"
+                "Lance une partie avec **`/animation lancer`**, puis rejoins-la avec **Participer**.\n"
+                "Suis ta progression avec `/profil` et grimpe au `/classement`."
             ),
-            color=discord.Color.blurple(),
+            color=SUNSHINE,
         )
+        brand(embed, "Game center")
         for game in self.bot.engine.games.values():  # type: ignore[attr-defined]
             if game.key in DISABLED_GAMES:
                 continue
             embed.add_field(
-                name=f"{game.emoji}  {game.name}",
-                value=f"{game.short}\n⏱️ *{game.describe_config(game.build_config(None))}*",
+                name=f"{game.emoji} {game.name}",
+                value=f"{game.short}\n*{game.describe_config(game.build_config(None))}*",
                 inline=False,
             )
         paused = [g for g in self.bot.engine.games.values() if g.key in DISABLED_GAMES]  # type: ignore[attr-defined]
         if paused:
-            embed.add_field(name="⏸️ Temporairement indisponible",
+            embed.add_field(name="Temporairement indisponible",
                             value=" · ".join(f"{g.emoji} {g.name}" for g in paused), inline=False)
-        embed.add_field(name="🔜 Bientôt", value=f"*{UPCOMING}*", inline=False)
+        embed.add_field(name="Bientôt", value=f"*{UPCOMING}*", inline=False)
         embed.set_footer(text="Jeux fictifs et volontaires · Les points n'ont aucune valeur réelle")
         await send_ephemeral(interaction, embed=embed)
 
@@ -107,43 +106,44 @@ class GamesCog(commands.Cog):
         name = guild.me.display_name if guild.me else (bot_user.name if bot_user else "le bot")
         games = [g for g in self.bot.engine.games.values() if g.key not in DISABLED_GAMES]  # type: ignore[attr-defined]
         embed = discord.Embed(
-            title=f"🎲  BIENVENUE SUR {name.upper()} !",
+            title=f"Bienvenue sur {discord.utils.escape_markdown(name)} !",
             description=(
-                "## Le bot des animations de la communauté\n"
-                "Quiz, défis, estimations… Joue avec les autres membres, gagne de l'XP "
+                "Le bot des animations de la communauté.\n"
+                "Quiz, duels, rébus… Joue avec les autres membres, gagne de l'XP "
                 "et grimpe au classement !"
                 + (" Remporte aussi des récompenses lors des animations spéciales." if REWARDS_ENABLED else "")
             ),
-            color=discord.Color.blurple(),
+            color=SUNSHINE,
         )
+        brand(embed, "Bienvenue")
         if bot_user:
             embed.set_thumbnail(url=bot_user.display_avatar.url)
         embed.add_field(
-            name="🎮  Les jeux",
+            name="Les jeux",
             value="\n".join(f"{g.emoji} **{g.name}** · {g.short}" for g in games)[:1024],
             inline=False,
         )
         embed.add_field(
-            name="🚀  Comment jouer ?",
+            name="Comment jouer ?",
             value=(
-                "1️⃣ Une annonce apparaît : clique sur **✅ Participer**\n"
-                "2️⃣ La partie démarre quand c'est complet ou au signal du lanceur\n"
-                "3️⃣ Réponds avec les boutons, vite et bien !\n"
-                "💡 Tu peux aussi lancer ta propre partie avec `/animation lancer`"
+                "**1.** Une annonce apparaît : clique sur **Participer**\n"
+                "**2.** La partie démarre quand c'est complet ou au signal du lanceur\n"
+                "**3.** Réponds avec les boutons, vite et bien !\n"
+                "Tu peux aussi lancer ta propre partie avec `/animation lancer`."
             ),
             inline=False,
         )
         embed.add_field(
-            name="⭐  Progression",
+            name="Progression",
             value=f"**+{XP_PARTICIPATION} XP** par partie\n**+{XP_WIN} XP** par victoire\nUn niveau tous les {XP_PER_LEVEL} XP",
         )
         if REWARDS_ENABLED:
             embed.add_field(
-                name="🎁  Récompenses",
+                name="Récompenses",
                 value="Certaines animations offrent des gains, versés par les organisateurs après la partie.",
             )
         embed.add_field(
-            name="📜  Commandes utiles",
+            name="Commandes utiles",
             value=(
                 "`/jeux` · les animations disponibles\n"
                 "`/participer` · rejoindre une partie\n"
@@ -360,8 +360,9 @@ class GamesCog(commands.Cog):
         for event in events[:20]:
             count = await self.bot.db.count_participants(event["id"])  # type: ignore[attr-defined]
             lines.append(f"{_event_label(self.bot, event)} · {count} joueur(s) · <#{event['channel_id']}>")
-        await send_ephemeral(interaction, embed=discord.Embed(
-            title="Animations actives", description="\n".join(lines), color=discord.Color.blurple()))
+        embed = discord.Embed(title="Animations actives", description="\n".join(lines), color=SUNSHINE)
+        brand(embed, "Animations")
+        await send_ephemeral(interaction, embed=embed)
 
 
 async def setup(bot: commands.Bot) -> None:

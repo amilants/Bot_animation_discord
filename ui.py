@@ -14,6 +14,21 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+# Palette Sunshine : couleur de la bordure latérale des embeds.
+SUNSHINE = 0xFFB454  # menus, profil, classement, inscriptions
+SUNSET = 0xE77C50  # partie en cours
+TWILIGHT = 0x30233D  # accent secondaire
+SUCCESS = 0x57B894  # victoire, confirmation
+ERROR = 0xD96565  # défaite, erreur, action destructrice
+NEUTRAL = 0x92939C  # annulation, expiration, égalité
+
+
+def brand(embed: discord.Embed, module: str) -> discord.Embed:
+    """En-tête commun « SUNSHINE • MODULE » au-dessus du titre."""
+    embed.set_author(name=f"SUNSHINE • {module.upper()}"[:256])
+    return embed
+
+
 STATUS_LABELS = {
     "draft": "📝 Brouillon",
     "registration": "🟢 Inscriptions ouvertes",
@@ -22,11 +37,11 @@ STATUS_LABELS = {
     "cancelled": "❌ Annulée",
 }
 STATUS_COLORS = {
-    "draft": discord.Color.light_grey(),
-    "registration": discord.Color.green(),
-    "running": discord.Color.blurple(),
-    "finished": discord.Color.gold(),
-    "cancelled": discord.Color.red(),
+    "draft": NEUTRAL,
+    "registration": SUNSHINE,
+    "running": SUNSET,
+    "finished": SUCCESS,
+    "cancelled": NEUTRAL,
 }
 REWARD_LABELS = {
     "pending": "⏳ En attente de versement",
@@ -122,11 +137,11 @@ class AnimButton(
 
 
 def progress_bar(value: float, total: float, size: int = 10) -> str:
-    """Barre de progression visuelle, par exemple ▰▰▰▱▱▱▱▱▱▱."""
+    """Barre de progression à dix segments, par exemple ■■■■□□□□□□ (proportion bornée entre 0 et 1)."""
     if total <= 0:
         return ""
     filled = round(size * max(0.0, min(value, total)) / total)
-    return "▰" * filled + "▱" * (size - filled)
+    return "■" * filled + "□" * (size - filled)
 
 
 def mention_list(user_ids: list[int], limit: int = 20, sep: str = " · ") -> str:
@@ -142,16 +157,18 @@ def reward_text(event: dict) -> str:
     return "✨ XP et gloire"
 
 
+STATUS_TITLES = {
+    "draft": "Brouillon",
+    "registration": "Inscriptions ouvertes",
+    "running": "Partie en cours",
+    "finished": "Partie terminée",
+    "cancelled": "Partie annulée",
+}
 STATUS_INTROS = {
-    "registration": (
-        "**Comment participer ?**\n"
-        "1️⃣ Clique sur **Participer**\n"
-        "2️⃣ Attends le signal de départ\n"
-        "3️⃣ Joue et décroche la victoire !"
-    ),
-    "running": "🎮 **La partie est en cours !** Suis le jeu dans les messages ci-dessous.",
-    "finished": "🏁 **Partie terminée.** Les résultats sont juste en dessous. Merci d'avoir joué !",
-    "cancelled": "❌ **Animation annulée.** Aucun gain n'a été attribué.",
+    "registration": "Clique sur **Participer** pour rejoindre la partie.",
+    "running": "Suis le jeu dans les messages ci-dessous.",
+    "finished": "Les résultats sont juste en dessous. Merci d'avoir joué !",
+    "cancelled": "Aucun gain n'a été attribué.",
 }
 
 
@@ -161,35 +178,38 @@ def announcement_embed(event: dict, game: Any, participants: list[int]) -> disco
     count, max_players = len(participants), event["max_players"]
 
     embed = discord.Embed(
-        title=f"{game.emoji}  {game.name.upper()}",
-        description=f"*{game.short}*\n\n{STATUS_INTROS.get(status, '')}\n\n🎙️ Lancée par <@{event['created_by']}>",
-        color=game.color if active else STATUS_COLORS.get(status, discord.Color.default()),
+        title=f"{game.emoji} {game.name}",
+        description=(
+            f"**{STATUS_TITLES.get(status, status)}**\n{game.short}\n\n"
+            f"{STATUS_INTROS.get(status, '')}\nLancée par <@{event['created_by']}>"
+        ),
+        color=STATUS_COLORS.get(status, NEUTRAL),
     )
-    embed.set_author(name=f"Animation #{event['id']}  ·  {STATUS_LABELS.get(status, status)}")
+    brand(embed, f"Animation #{event['id']}")
 
     if max_players:
-        players = f"**{count}** / {max_players}\n{progress_bar(count, max_players)}"
+        players = f"**{count} / {max_players}**\n{progress_bar(count, max_players)}"
     else:
         players = f"**{count}** inscrit{'s' if count > 1 else ''}"
-    embed.add_field(name="👥 Joueurs", value=players)
-    embed.add_field(name="⏱️ Format", value=game.describe_config(event["config"]))
+    embed.add_field(name="Participants", value=players)
+    embed.add_field(name="Format", value=game.describe_config(event["config"]))
     if REWARDS_ENABLED:
-        embed.add_field(name="🎁 Récompense", value=reward_text(event))
+        embed.add_field(name="Récompense", value=reward_text(event))
 
     if status == "registration":
         start = (
-            f"Dès que les **{max_players} places** sont prises,\nou au signal du lanceur."
+            f"Dès que les **{max_players} places** sont prises, ou au signal du lanceur."
             if max_players else "Au signal du lanceur de l'animation."
         )
         if event.get("next_deadline"):
-            start += f"\n⏳ Clôture des inscriptions {discord_ts(event['next_deadline'], 'R')}"
-        embed.add_field(name="🚀 Départ", value=start, inline=False)
+            start += f"\nClôture des inscriptions **{discord_ts(event['next_deadline'], 'R')}**"
+        embed.add_field(name="Départ", value=start, inline=False)
     if participants:
-        embed.add_field(name="📋 Inscrits", value=mention_list(participants)[:1024], inline=False)
+        embed.add_field(name="Joueurs inscrits", value=mention_list(participants)[:1024], inline=False)
 
-    footer = "Participation volontaire · Les points n'ont aucune valeur réelle"
+    footer = "Participation volontaire · Points sans valeur réelle"
     if event["reward_amount"] > 0:
-        footer = "Récompense versée manuellement par un organisateur · " + footer
+        footer = "Récompense versée manuellement par un organisateur · Participation volontaire"
     embed.set_footer(text=footer)
     return embed
 
@@ -214,23 +234,23 @@ def announcement_view(event: dict) -> discord.ui.View:
 async def leaderboard_embed(db: "Database", guild_id: int, period: str, tz_name: str) -> discord.Embed:
     if period == "global":
         rows = await db.leaderboard_global(guild_id)
-        title, subtitle = "🏆  CLASSEMENT GÉNÉRAL", "*Depuis le tout début*"
+        title, subtitle = "Le classement général", "Depuis le tout début"
     else:
         rows = await db.leaderboard_since(guild_id, month_start_ts(tz_name))
-        title, subtitle = "🏆  CLASSEMENT DU MOIS", f"*{month_label(tz_name).capitalize()}*"
+        title, subtitle = "Le classement du mois", month_label(tz_name).capitalize()
+
+    def wins(n: int) -> str:
+        return f"{n} victoire{'s' if n > 1 else ''}"
 
     if not rows:
-        body = "Personne n'a encore marqué de points.\n**Lance une animation et prends la tête !** 🚀"
+        body = "Personne n'a encore marqué de points.\nLance une animation et prends la tête !"
     else:
-        podium = [
-            f"{MEDALS[i]} <@{row['user_id']}>\n┗ **{format_amount(row['xp'])} XP** · {row['wins']} 🏆"
-            for i, row in enumerate(rows[:3])
+        lines = [
+            f"{medal(i)} <@{row['user_id']}> · **{format_amount(row['xp'])} XP** · {wins(row['wins'])}"
+            for i, row in enumerate(rows)
         ]
-        others = [
-            f"`{i + 4:>2}.` <@{row['user_id']}> · {format_amount(row['xp'])} XP · {row['wins']} 🏆"
-            for i, row in enumerate(rows[3:])
-        ]
-        body = "\n".join(podium) + ("\n\n" + "\n".join(others) if others else "")
-    embed = discord.Embed(title=title, description=f"{subtitle}\n\n{body}", color=discord.Color.gold())
-    embed.set_footer(text="+10 XP par partie · +50 XP par victoire · Points sans valeur réelle")
+        body = "\n".join(lines)
+    embed = discord.Embed(title=title, description=f"{subtitle}\n\n{body}", color=SUNSHINE)
+    brand(embed, "Classement")
+    embed.set_footer(text="+10 XP par partie · +50 XP par victoire · /profil pour ta progression")
     return embed

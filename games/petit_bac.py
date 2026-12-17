@@ -21,7 +21,7 @@ import discord
 from games.base import NOT_REGISTERED, TOO_LATE, Game, GameContext, GameResult
 from games.normalize import first_letter, normalize
 from permissions import is_organizer
-from ui import AnimButton, medal, send_ephemeral, stop_view
+from ui import SUCCESS, SUNSET, SUNSHINE, AnimButton, brand, medal, send_ephemeral, stop_view
 from utils import discord_ts
 
 _rng = random.SystemRandom()
@@ -163,7 +163,7 @@ class PetitBacGame(Game):
     short = "Une lettre, 5 catégories : trouve un mot pour chacune avant la fin du chrono !"
     rules = (
         "• **5 manches**. À chaque manche, une **lettre** et **5 catégories** (prénom, animal, ville…).\n"
-        "• **📝 Remplir ma grille** ouvre ta grille privée. Tu peux la modifier jusqu'à la fin du chrono.\n"
+        "• **📝 Remplir mes réponses** ouvre ta grille privée. Tu peux la modifier jusqu'à la fin du chrono.\n"
         "• **🔒 Terminer ma grille** la verrouille. La manche se termine quand tout le monde a terminé, "
         "ou à la fin du chrono.\n"
         "• Chaque réponse doit commencer par la lettre (accents et majuscules ne comptent pas).\n"
@@ -209,24 +209,23 @@ class PetitBacGame(Game):
     def _fill_embed(self, ctx: GameContext) -> discord.Embed:
         rnd = ctx.state["round"]
         total = ctx.config.get("rounds", self.rounds)
-        steps = "".join("🟦" if i == rnd else ("🟩" if i < rnd else "⬜") for i in range(total))
-        cats = "\n".join(f"▫️ **{c.name}**" for c in self._cats(ctx))
+        cats = " · ".join(c.name for c in self._cats(ctx))
         locked = len(ctx.state["locked"].get(str(rnd), []))
         embed = discord.Embed(
-            title=f"📝  PETIT BAC · MANCHE {rnd + 1}",
+            title=f"Manche {rnd + 1} / {total}",
             description=f"# Lettre : {ctx.state['letter']}\n{cats}",
-            color=self.color,
+            color=SUNSET,
         )
-        embed.set_author(name=f"Petit bac · {rnd + 1} / {total}  {steps}")
-        embed.add_field(name="⏱️ Fin de la manche", value=discord_ts(ctx.state["deadline"], "R"))
-        embed.add_field(name="🔒 Grilles terminées", value=f"**{locked}** / {len(ctx.state['scores'])}")
+        brand(embed, "Petit bac")
+        embed.add_field(name="Temps restant", value=discord_ts(ctx.state["deadline"], "R"))
+        embed.add_field(name="Grilles terminées", value=f"**{locked}** / {len(ctx.state['scores'])}")
         embed.set_footer(text="Grille privée, modifiable jusqu'à la fin du chrono")
         return embed
 
     def _fill_view(self, ctx: GameContext) -> discord.ui.View:
         rnd = ctx.state["round"]
         view = discord.ui.View(timeout=None)
-        view.add_item(AnimButton(ctx.event_id, "bac_fill", str(rnd), label="Remplir ma grille", emoji="📝",
+        view.add_item(AnimButton(ctx.event_id, "bac_fill", str(rnd), label="Remplir mes réponses", emoji="📝",
                                  style=discord.ButtonStyle.primary))
         view.add_item(AnimButton(ctx.event_id, "bac_lock", str(rnd), label="Terminer ma grille", emoji="🔒",
                                  style=discord.ButtonStyle.success))
@@ -379,16 +378,17 @@ class PetitBacGame(Game):
                 mark = " ✅" if item["decision"] else " ❌"
             lines.append(f"**{idx + 1}.** {cat.name} · « {_clean(item['text'])} »{mark}")
         if phase == "vote":
-            intro = ("🗳️ **Ces réponses sont inconnues du bot.** Sont-elles valables ? "
+            intro = ("**Ces réponses sont inconnues du bot.** Sont-elles valables ? "
                      "Vote anonyme des autres joueurs (pas de vote sur ses propres réponses).")
         else:
-            intro = "🛡️ **Décision des organisateurs** pour les réponses que le vote n'a pas tranchées."
+            intro = "**Décision des organisateurs** pour les réponses que le vote n'a pas tranchées."
         embed = discord.Embed(
-            title=f"🔎  PETIT BAC · VÉRIFICATION · LETTRE {ctx.state['letter']}",
+            title=f"Vérification · lettre {ctx.state['letter']}",
             description=f"{intro}\n\n" + "\n".join(lines),
-            color=discord.Color.orange(),
+            color=SUNSHINE,
         )
-        embed.add_field(name="⏱️ Fin", value=discord_ts(ctx.state["deadline"], "R"))
+        brand(embed, "Petit bac")
+        embed.add_field(name="Temps restant", value=discord_ts(ctx.state["deadline"], "R"))
         return embed
 
     def _review_view(self, ctx: GameContext, part: list[tuple[int, dict]]) -> discord.ui.View:
@@ -525,11 +525,12 @@ class PetitBacGame(Game):
             lines.append(f"<@{uid}> · **{total} pts**\n" + " · ".join(cells))
         cats = " · ".join(c.name for c in self._cats(ctx))
         embed = discord.Embed(
-            title=f"📝  PETIT BAC · RÉSULTATS DE LA MANCHE {ctx.state['round'] + 1}",
+            title=f"Résultats de la manche {ctx.state['round'] + 1}",
             description=(f"**Lettre {ctx.state['letter']}** · {cats}\n\n" + "\n\n".join(lines))[:4000],
-            color=discord.Color.green(),
+            color=SUCCESS,
         )
-        embed.add_field(name="🏆 Classement", value=self._standings(ctx), inline=False)
+        brand(embed, "Petit bac")
+        embed.add_field(name="Classement", value=self._standings(ctx), inline=False)
         embed.set_footer(text=f"Unique {POINTS_UNIQUE} pts · partagée {POINTS_SHARED} pts · "
                               "❌ invalide · ❔ non vérifiée · — vide")
         await ctx.send(embed=embed)

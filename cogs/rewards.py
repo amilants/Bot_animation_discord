@@ -12,7 +12,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from permissions import is_organizer
-from ui import REWARD_LABELS, send_ephemeral
+from ui import SUNSHINE, brand, REWARD_LABELS, send_ephemeral
 from utils import format_amount, format_dt
 
 DENIED = "⛔ Réservé aux organisateurs."
@@ -47,11 +47,12 @@ class RewardsCog(commands.Cog):
             return
         rows = await db.rewards_for_user(interaction.guild_id, target.id)
         embed = discord.Embed(
-            title=f"🎁 Récompenses de {target.display_name}",
+            title=f"Récompenses de {discord.utils.escape_markdown(target.display_name)}"[:256],
             description="\n".join(_reward_line(r, cfg["timezone"], with_user=False) for r in rows)
             or "Aucune récompense pour l'instant.",
-            color=discord.Color.gold(),
+            color=SUNSHINE,
         )
+        brand(embed, "Récompenses")
         embed.set_footer(text="« En attente » = gagné mais pas encore versé par un organisateur.")
         await send_ephemeral(interaction, embed=embed)
 
@@ -69,11 +70,12 @@ class RewardsCog(commands.Cog):
             return
         rows = await self.bot.db.rewards_by_status(interaction.guild_id, "pending")  # type: ignore[attr-defined]
         embed = discord.Embed(
-            title="⏳ Gains en attente de versement",
+            title="Gains en attente de versement",
             description="\n".join(_reward_line(r, cfg["timezone"], with_user=True) for r in rows)
-            or "Rien à verser. 🎉",
-            color=discord.Color.orange(),
+            or "Rien à verser.",
+            color=SUNSHINE,
         )
+        brand(embed, "Récompenses")
         embed.set_footer(text="Après avoir versé un gain dans le jeu : /recompense verser numero:<#>")
         await send_ephemeral(interaction, embed=embed)
 

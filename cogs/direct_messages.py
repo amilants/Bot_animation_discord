@@ -13,6 +13,7 @@ import discord
 from discord.ext import commands
 
 from config import SUPPORT_CONTACT
+from ui import SUNSHINE, brand
 
 log = logging.getLogger(__name__)
 
@@ -21,14 +22,15 @@ REPLY_COOLDOWN = 3600  # secondes entre deux réponses automatiques à la même 
 
 def support_embed() -> discord.Embed:
     embed = discord.Embed(
-        title="👋  Bonjour !",
+        title="👋 Bonjour !",
         description=(
             "Je suis le bot des animations : je ne lis pas les messages privés.\n\n"
-            f"🛟 **Pour tout problème, adresse-toi à {SUPPORT_CONTACT}.**\n\n"
-            "🎲 Pour jouer, rendez-vous dans le salon des animations du serveur."
+            f"Pour tout problème, adresse-toi à **{SUPPORT_CONTACT}**.\n\n"
+            "Pour jouer, rendez-vous dans le salon des animations du serveur."
         ),
-        color=discord.Color.blurple(),
+        color=SUNSHINE,
     )
+    brand(embed, "Assistance")
     embed.set_footer(text="Message automatique")
     return embed
 

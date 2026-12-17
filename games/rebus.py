@@ -14,7 +14,7 @@ import discord
 from games.base import NOT_REGISTERED, TOO_LATE, Game, GameContext, GameResult
 from games.normalize import normalize
 from games.quiz import pick_least_recent
-from ui import AnimButton, medal, send_ephemeral
+from ui import SUCCESS, SUNSET, AnimButton, brand, medal, send_ephemeral
 from utils import discord_ts
 
 POINTS = (10, 7, 5)
@@ -121,17 +121,18 @@ class RebusGame(Game):
     def _embed(self, ctx: GameContext, rnd: int, *, reveal: bool = False) -> discord.Embed:
         item = ctx.state["items"][rnd]
         total = len(ctx.state["items"])
-        steps = "".join("🟪" if i == rnd else ("🟩" if i < rnd else "⬜") for i in range(total))
-        description = f"### {item.get('theme_emoji', '🎯')} Thème : {item['theme']}\n# {item['symbols']}"
+        description = f"**Manche {rnd + 1} / {total}** · Thème : {item['theme']}\n# {item['symbols']}"
         embed = discord.Embed(
-            title=f"🧩  RÉBUS N°{rnd + 1}" + (" · SOLUTION" if reveal else ""),
+            title="La solution" if reveal else "Déchiffre le rébus",
             description=description,
-            color=discord.Color.green() if reveal else self.color,
+            color=SUCCESS if reveal else SUNSET,
         )
-        embed.set_author(name=f"Rébus · {rnd + 1} / {total}  {steps}")
+        brand(embed, "Rébus")
         embed.add_field(name="Difficulté", value=DIFFICULTY_LABELS[item["difficulty"]])
+        if not reveal:
+            embed.add_field(name="Participants", value=str(len(ctx.state.get("scores", {}))))
         if (ctx.state.get("hint_shown") or reveal) and item.get("hint"):
-            embed.add_field(name="💡 Second indice", value=item["hint"])
+            embed.add_field(name="Second indice", value=item["hint"])
         return embed
 
     def _view(self, ctx: GameContext, rnd: int) -> discord.ui.View:
@@ -159,9 +160,9 @@ class RebusGame(Game):
         has_hint = bool(ctx.state["items"][rnd].get("hint"))
         ctx.state["deadline"] = ctx.now + duration / 2 if has_hint else ctx.state["round_end"]
         embed = self._embed(ctx, rnd)
-        embed.add_field(name="⏱️ Fin du rébus", value=discord_ts(ctx.state["round_end"], "R"))
+        embed.add_field(name="Temps restant", value=discord_ts(ctx.state["round_end"], "R"))
         if has_hint:
-            embed.add_field(name="💡 Second indice", value=f"à mi-temps, {discord_ts(ctx.state['deadline'], 'R')}")
+            embed.add_field(name="Second indice", value=f"à mi-temps, {discord_ts(ctx.state['deadline'], 'R')}")
         embed.set_footer(text=f"{MAX_ATTEMPTS} tentatives par joueur · réponses privées")
         message = await ctx.send(embed=embed, view=self._view(ctx, rnd))
         ctx.state["message_id"] = message.id
@@ -237,7 +238,7 @@ class RebusGame(Game):
                 ctx.state["hint_shown"] = True
                 ctx.state["deadline"] = ctx.state["round_end"]
                 embed = self._embed(ctx, rnd)
-                embed.add_field(name="⏱️ Fin du rébus", value=discord_ts(ctx.state["round_end"], "R"))
+                embed.add_field(name="Temps restant", value=discord_ts(ctx.state["round_end"], "R"))
                 await ctx.edit_message(ctx.state["message_id"], embed=embed, view=self._view(ctx, rnd))
                 return None
             await self._reveal(ctx, rnd)
@@ -256,16 +257,16 @@ class RebusGame(Game):
         embed = self._embed(ctx, rnd, reveal=True)
         embed.description += f"\n## ✅ {item['answer']}"
         if item.get("explanation"):
-            embed.add_field(name="📖 Explication", value=str(item["explanation"])[:1024], inline=False)
+            embed.add_field(name="Explication", value=str(item["explanation"])[:1024], inline=False)
         found = ctx.state["found"].get(str(rnd), [])
         if found:
             lines = [f"{medal(i)} <@{uid}> · +{points_for(i)} pts" for i, uid in enumerate(found[:15])]
             if len(found) > 15:
                 lines.append(f"… et {len(found) - 15} autre(s)")
-            embed.add_field(name="🎯 Ont trouvé", value="\n".join(lines), inline=False)
+            embed.add_field(name="Ont trouvé", value="\n".join(lines), inline=False)
         else:
-            embed.add_field(name="🎯 Ont trouvé", value="*Personne cette fois-ci !*", inline=False)
-        embed.add_field(name="🏆 Classement", value=self._standings(ctx), inline=False)
+            embed.add_field(name="Ont trouvé", value="*Personne cette fois-ci !*", inline=False)
+        embed.add_field(name="Classement", value=self._standings(ctx), inline=False)
         last = rnd + 1 >= len(ctx.state["items"])
         embed.set_footer(text="Dernier rébus ! Résultats juste en dessous." if last
                          else f"Rébus suivant dans {self.pause_seconds} secondes…")

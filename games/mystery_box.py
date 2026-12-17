@@ -8,7 +8,7 @@ from pathlib import Path
 import discord
 
 from games.base import NOT_REGISTERED, TOO_LATE, Game, GameContext, GameResult, answer_window_open
-from ui import AnimButton, mention_list, send_ephemeral
+from ui import SUCCESS, SUNSET, AnimButton, brand, mention_list, send_ephemeral
 from utils import discord_ts
 
 _rng = random.SystemRandom()
@@ -82,7 +82,7 @@ class MysteryBoxGame(Game):
             phase="question",
         )
         embed = discord.Embed(
-            title="🎁  BOÎTE MYSTÈRE",
+            title="Choisis ta boîte !",
             description=(
                 "# 🎁  🎁  🎁\n"
                 "*Trois boîtes. Un seul choix. Aucune seconde chance.*\n\n"
@@ -90,10 +90,10 @@ class MysteryBoxGame(Game):
                 "la dernière 🍬 **un lot de consolation**.\n\n"
                 "👇 **Choisis ta boîte !** Le contenu est déjà tiré au sort."
             ),
-            color=self.color,
+            color=SUNSET,
         )
-        embed.set_author(name=f"Boîte mystère · Animation #{ctx.event_id}")
-        embed.add_field(name="⏱️ Ouverture des boîtes", value=discord_ts(deadline, "R"))
+        brand(embed, "Boîte mystère")
+        embed.add_field(name="Ouverture des boîtes", value=discord_ts(deadline, "R"))
         embed.set_footer(text="Un choix par joueur inscrit · Le gage RP est toujours facultatif")
         message = await ctx.send(embed=embed, view=self._view(ctx))
         ctx.state["message_id"] = message.id
@@ -123,11 +123,11 @@ class MysteryBoxGame(Game):
         ctx.state["phase"] = "done"
 
         embed = discord.Embed(
-            title="🎁  BOÎTE MYSTÈRE · OUVERTURE !",
-            description="*Les couvercles se soulèvent… Voici ce que cachaient les boîtes :*",
-            color=discord.Color.green(),
+            title="Ouverture des boîtes !",
+            description="Les couvercles se soulèvent… Voici ce que cachaient les boîtes :",
+            color=SUCCESS,
         )
-        embed.set_author(name=f"Boîte mystère · Animation #{ctx.event_id}")
+        brand(embed, "Boîte mystère")
         lines = []
         for i, kind in enumerate(boxes):
             detail = ""

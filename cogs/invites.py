@@ -15,6 +15,7 @@ import discord
 from discord.ext import commands, tasks
 
 from config import DISABLED_GAMES, INVITE_INTERVAL_HOURS
+from ui import SUNSHINE, brand
 
 log = logging.getLogger(__name__)
 
@@ -36,16 +37,17 @@ def invite_due(last_invite_at: float | None, now: float, interval_hours: float =
 def build_invite_embed(games: list) -> discord.Embed:
     """Invitation à lancer une partie."""
     embed = discord.Embed(
-        title=f"🎲  {_rng.choice(HOOKS).upper()}",
+        title=_rng.choice(HOOKS),
         description=(
-            "## 🚀 Lance une partie !\n"
+            "**Lance une partie !**\n"
             "Une seule commande suffit pour défier les autres membres.\n\n"
             + "\n".join(f"{g.emoji} **{g.name}** · {g.short}" for g in games)
-            + "\n\n👉 Tape **`/animation lancer`** et choisis ton jeu\n"
-            "🏆 Consulte le **`/classement`** et ta progression avec **`/profil`**"
+            + "\n\nTape **`/animation lancer`** et choisis ton jeu.\n"
+            "Consulte le `/classement` et ta progression avec `/profil`."
         ),
-        color=discord.Color.blurple(),
+        color=SUNSHINE,
     )
+    brand(embed, "Game center")
     embed.set_footer(text=f"Message automatique · toutes les {INVITE_INTERVAL_HOURS} h")
     return embed
 

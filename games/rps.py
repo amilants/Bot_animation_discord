@@ -14,12 +14,12 @@ import random
 import discord
 
 from games.base import NOT_REGISTERED, TOO_LATE, Game, GameContext, GameResult
-from ui import AnimButton, medal, send_ephemeral
+from ui import NEUTRAL, SUCCESS, SUNSET, SUNSHINE, AnimButton, brand, medal, send_ephemeral
 from utils import discord_ts
 
 _rng = random.SystemRandom()
 
-WEAPONS = {"p": ("🪨", "Pierre"), "f": ("📄", "Papier"), "c": ("✂️", "Ciseaux")}
+WEAPONS = {"p": ("✊", "Pierre"), "f": ("✋", "Papier"), "c": ("✌️", "Ciseaux")}
 BEATS = {"p": "c", "c": "f", "f": "p"}  # pierre bat ciseaux, ciseaux bat papier, papier bat pierre
 
 
@@ -67,14 +67,14 @@ class RpsGame(Game):
     name = "Pierre-papier-ciseaux"
     emoji = "✂️"
     color = 0xF39C12
-    short = "Duel ou tournoi : 🪨 bat ✂️, ✂️ bat 📄, 📄 bat 🪨. Le premier à 2 manches gagne !"
+    short = "Duel ou tournoi : ✊ bat ✌️, ✌️ bat ✋, ✋ bat ✊. Le premier à 2 manches gagne !"
     rules = (
         "• **2 places** : un duel. **3 à 32 places** : un tournoi à élimination directe, "
         "tableau tiré au sort (exemptions au hasard si besoin).\n"
         "• Chaque duel se joue en **2 manches gagnantes**. Une égalité ne compte pas.\n"
-        "• À chaque manche, choisis 🪨 Pierre, 📄 Papier ou ✂️ Ciseaux. **Choix définitif**, "
+        "• À chaque manche, choisis ✊ Pierre, ✋ Papier ou ✌️ Ciseaux. **Choix définitif**, "
         "révélé quand les deux joueurs ont joué.\n"
-        "• 🪨 bat ✂️ · ✂️ bat 📄 · 📄 bat 🪨.\n"
+        "• ✊ bat ✌️ · ✌️ bat ✋ · ✋ bat ✊.\n"
         "• Pas de choix à temps : manche perdue. Aucun des deux : duel annulé.\n"
         "• Au bout de 15 manches, le joueur en tête gagne ; à égalité, duel nul.\n"
         "• En tournoi, un duel nul ou annulé ne qualifie personne."
@@ -126,10 +126,10 @@ class RpsGame(Game):
         return {1: "Finale", 2: "Demi-finales", 4: "Quarts de finale", 8: "Huitièmes de finale"}.get(
             remaining, f"Tour {tour + 1}")
 
-    def _match_title(self, ctx: GameContext, match: dict) -> str:
+    def _module(self, ctx: GameContext, match: dict) -> str:
         if ctx.state["duel"]:
-            return "☀️  DUEL"
-        return f"☀️  {self._tour_name(ctx, match['tour']).upper()} · DUEL {match['index'] + 1}"
+            return "Duel"
+        return f"Tournoi · {self._tour_name(ctx, match['tour'])} · duel {match['index'] + 1}"
 
     # ------------------------------------------------------------ jeu
     async def start(self, ctx: GameContext) -> GameResult | None:
@@ -194,20 +194,28 @@ class RpsGame(Game):
 
     def _match_embed(self, ctx: GameContext, match: dict) -> discord.Embed:
         wins = ctx.config.get("wins", self.wins_needed)
+        a, b = match["players"]
+        versus = f"<@{a}> contre <@{b}>"
         if match["status"] == "playing":
+            ready = sum(1 for uid in match["players"] if str(uid) in match["choices"])
             played = [f"✅ <@{uid}> a joué" for uid in match["players"] if str(uid) in match["choices"]]
+            title, color = f"Manche {match['manche']}", SUNSET
             description = (
-                f"## Manche {match['manche']}\n{self._score_line(match)}\n\n"
-                f"**Choisissez votre arme !** Fin du choix {discord_ts(match['deadline'], 'R')}"
+                f"{versus}\n\n{self._score_line(match)}\n\n"
+                "**À vous de jouer !** Votre choix restera secret.\n"
+                f"Fin du choix {discord_ts(match['deadline'], 'R')} · **{ready}/2** joueurs prêts"
                 + ("\n" + "\n".join(played) if played else "")
             )
         else:
-            description = f"{self._score_line(match)}\n\n{self._verdict(match)}"
-        embed = discord.Embed(title=self._match_title(ctx, match), description=description, color=self.color)
-        embed.set_author(name=f"Pierre-papier-ciseaux · premier à {wins} manche{'s' if wins > 1 else ''}")
+            title, color = {"win": ("Victoire !", SUCCESS), "draw": ("Match nul", NEUTRAL)}.get(
+                match["result"], ("Duel annulé", NEUTRAL))
+            description = f"{versus}\n\n{self._score_line(match)}\n\n{self._verdict(match)}"
+        embed = discord.Embed(title=title, description=description, color=color)
+        brand(embed, self._module(ctx, match))
         if match["log"]:
-            embed.add_field(name="📜 Manches", value="\n".join(match["log"][-10:])[:1024], inline=False)
-        embed.set_footer(text="Seuls les deux joueurs du duel peuvent choisir · choix définitif")
+            embed.add_field(name="Manches", value="\n".join(match["log"][-10:])[:1024], inline=False)
+        embed.set_footer(text=f"Premier à {wins} manche{'s' if wins > 1 else ''} · "
+                              "Seuls les deux joueurs du duel peuvent choisir")
         return embed
 
     @staticmethod
@@ -234,10 +242,11 @@ class RpsGame(Game):
             right = f"<@{b}>" if b is not None else "*exempt*" if a is not None else "*personne*"
             lines.append(f"**Duel {match['index'] + 1}** · {left} 🆚 {right}")
         embed = discord.Embed(
-            title=f"🏟️  TOURNOI · {self._tour_name(ctx, tour).upper()}",
+            title=self._tour_name(ctx, tour),
             description="\n".join(lines)[:4000],
-            color=self.color,
+            color=SUNSHINE,
         )
+        brand(embed, "Tournoi")
         embed.set_footer(text="Les duels se jouent en même temps · un message par duel juste en dessous")
         await ctx.send(embed=embed)
 

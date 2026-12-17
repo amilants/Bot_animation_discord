@@ -13,7 +13,7 @@ from pathlib import Path
 import discord
 
 from games.base import NOT_REGISTERED, TOO_LATE, Game, GameContext, GameResult, answer_window_open
-from ui import AnimButton, medal, send_ephemeral
+from ui import SUCCESS, SUNSET, AnimButton, brand, medal, send_ephemeral
 from utils import discord_ts, format_amount
 
 _rng = random.SystemRandom()
@@ -182,7 +182,7 @@ class PriceGame(Game):
     def _author(ctx: GameContext, rnd: int) -> str:
         total = len(ctx.state["items"])
         steps = "".join("🟨" if i == rnd else ("🟩" if i < rnd else "⬜") for i in range(total))
-        return f"Juste prix · Objet {rnd + 1} / {total}  {steps}"
+        return f"Objet {rnd + 1} / {total}  {steps}"
 
     # ----------------------------------------------------------------- jeu
     async def start(self, ctx: GameContext) -> GameResult | None:
@@ -198,18 +198,18 @@ class PriceGame(Game):
         deadline = ctx.set_deadline(ctx.config["duration"])
         ctx.state["phase"] = "question"
         embed = discord.Embed(
-            title=f"💰  OBJET N°{rnd + 1}",
+            title=f"Objet n°{rnd + 1}",
             description=(
                 f"{self._headline(item)}\n"
                 + (f"> *{item['description']}*\n" if item.get("description") else "")
                 + f"\n🤔 **Combien vaut cet objet ?** Réponds vite, en {unit} !"
             ),
-            color=self.color,
+            color=SUNSET,
         )
-        embed.set_author(name=self._author(ctx, rnd))
+        brand(embed, "Juste prix")
         attachment = self._illustrate(embed, item)
-        embed.add_field(name="⏱️ Fin des estimations", value=discord_ts(deadline, "R"))
-        embed.set_footer(text="Une estimation secrète par objet · 🥇 3 pts · 🥈 2 pts · 🥉 1 pt")
+        embed.add_field(name="Fin des estimations", value=discord_ts(deadline, "R"))
+        embed.set_footer(text=f"{self._author(ctx, rnd)} · Une estimation secrète · 3, 2 et 1 pts")
         view = discord.ui.View(timeout=None)
         view.add_item(AnimButton(ctx.event_id, "guess", str(rnd), label="Proposer mon estimation", emoji="✍️",
                                  style=discord.ButtonStyle.primary))
@@ -274,11 +274,11 @@ class PriceGame(Game):
         ranking = rank_price(await ctx.db.submissions(ctx.event_id, round_=rnd), item["price"])
 
         embed = discord.Embed(
-            title=f"💰  OBJET N°{rnd + 1} · RÉVÉLATION",
-            description=f"{self._headline(item)}\n## 🏷️ Prix réel : {format_amount(item['price'])} {unit}",
-            color=discord.Color.green(),
+            title=f"Objet n°{rnd + 1} · Révélation",
+            description=f"{self._headline(item)}\n## Prix réel : {format_amount(item['price'])} {unit}",
+            color=SUCCESS,
         )
-        embed.set_author(name=self._author(ctx, rnd))
+        brand(embed, "Juste prix")
         self._illustrate(embed, item)  # l'image déjà jointe au message est conservée
         if ranking:
             podium = []
@@ -286,10 +286,10 @@ class PriceGame(Game):
                 detail = "🎯 prix exact !" if gap == 0 else f"écart {format_amount(gap)}"
                 podium.append(f"{medal(position)} <@{uid}> · **{format_amount(guess)} {unit}** · {detail} "
                               f"· +{ROUND_POINTS[position]} pt{'s' if ROUND_POINTS[position] > 1 else ''}")
-            embed.add_field(name="🏅 Podium de la manche", value="\n".join(podium), inline=False)
+            embed.add_field(name="Podium de la manche", value="\n".join(podium), inline=False)
         else:
-            embed.add_field(name="🏅 Podium de la manche", value="*Aucune estimation pour cet objet.*", inline=False)
-        embed.add_field(name="📨 Estimations reçues", value=f"**{len(ranking)}**")
+            embed.add_field(name="Podium de la manche", value="*Aucune estimation pour cet objet.*", inline=False)
+        embed.add_field(name="Estimations reçues", value=f"**{len(ranking)}**")
         last = rnd + 1 >= len(ctx.state["items"])
         embed.set_footer(text="Dernier objet ! Classement final juste en dessous." if last
                          else f"Objet suivant dans {self.pause_seconds} secondes…")

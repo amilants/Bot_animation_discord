@@ -165,7 +165,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         participants = {p: await self.db.get_player(GUILD, p) for p in (1, 2)}
         self.assertEqual(participants[1]["wins"], 1)
         # 5 messages d'objet + annonce + résultats, chaque objet révélé une fois
-        reveals = [m for m in self.channel.sent if m.edits and "RÉVÉLATION" in m.edits[-1]["embed"].title]
+        reveals = [m for m in self.channel.sent if m.edits and "révélation" in m.edits[-1]["embed"].title.lower()]
         self.assertEqual(len(reveals), 5)
 
     async def test_mystery_box(self):

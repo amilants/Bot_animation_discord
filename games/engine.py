@@ -24,7 +24,11 @@ from database import ACTIVE_STATUSES, Database
 from games.base import Game, GameContext, GameResult
 from permissions import START_DENIED, can_start
 from ui import (
+    NEUTRAL,
+    SUCCESS,
+    SUNSHINE,
     announcement_embed,
+    brand,
     announcement_view,
     leaderboard_embed,
     mention_list,
@@ -254,34 +258,34 @@ class Engine:
         if winners is None:  # déjà clôturée ou annulée : aucun gain créé
             return
         if len(winners) == 1:
-            headline = f"## 🎉 Bravo <@{winners[0]}> !"
+            title, headline = "Victoire !", f"🎉 <@{winners[0]}> remporte la partie."
         elif 1 < len(winners) <= 5:
-            headline = f"## 🎉 Bravo {mention_list(winners, sep=', ')} !"
+            title, headline = "Victoire partagée !", f"🎉 {mention_list(winners, sep=', ')} remportent la partie."
         elif winners:
-            headline = f"## 🎉 Bravo aux {len(winners)} gagnants !"
+            title, headline = "Victoire partagée !", f"🎉 {len(winners)} gagnants remportent la partie."
         else:
-            headline = "## 😶 Pas de gagnant cette fois-ci…"
+            title, headline = "Partie terminée", "Pas de vainqueur cette fois-ci."
         embed = discord.Embed(
-            title=f"🏆  RÉSULTATS · {game.emoji} {game.name.upper()}",
+            title=title,
             description=f"{headline}\n\n{result.summary}"[:4000],
-            color=discord.Color.gold() if winners else discord.Color.dark_grey(),
+            color=SUCCESS if winners else NEUTRAL,
         )
-        embed.set_author(name=f"Animation #{ctx.event_id}  ·  🏁 Terminée")
+        brand(embed, f"Résultats · {game.name}")
         if winners and event["reward_amount"] > 0:
             embed.add_field(
-                name="🎁 Récompense",
+                name="Récompense",
                 value=(
                     f"**{format_amount(event['reward_amount'])} {event['reward_currency']}** par gagnant\n"
-                    "⏳ En attente de versement par un organisateur"
+                    "En attente de versement par un organisateur"
                 ),
             )
         embed.add_field(
-            name="✨ XP gagnée",
-            value=f"**+{XP_PARTICIPATION} XP** pour chaque participant"
-                  + (" ayant joué" if result.active is not None else "")
-                  + f"\n**+{XP_WIN} XP** bonus pour la victoire",
+            name="Expérience gagnée",
+            value=f"**+{XP_PARTICIPATION} XP** de participation"
+                  + (" (joueurs actifs)" if result.active is not None else "")
+                  + f"\n**+{XP_WIN} XP** de victoire",
         )
-        embed.set_footer(text="Merci d'avoir joué ! · /profil pour voir ta progression · /classement")
+        embed.set_footer(text=f"{game.name} · Animation #{ctx.event_id} · /profil · /classement")
         try:
             channel = await self.get_channel(event["channel_id"])
             await channel.send(embed=embed)
@@ -314,11 +318,13 @@ class Engine:
         name = game.name if game else event["game_type"]
         try:
             channel = await self.get_channel(event["channel_id"])
-            await channel.send(embed=discord.Embed(
-                title=f"❌ Animation annulée — {name} #{event_id}",
-                description=f"{reason}\nAucun gain n'est attribué pour cette partie.",
-                color=discord.Color.red(),
-            ))
+            embed = discord.Embed(
+                title="Partie annulée",
+                description=f"{reason}\n\nAucun gain n'est attribué pour cette partie.",
+                color=NEUTRAL,
+            )
+            brand(embed, f"{name} · Animation #{event_id}")
+            await channel.send(embed=embed)
         except discord.HTTPException as exc:
             log.warning("Annonce d'annulation #%s non publiée : %s", event_id, exc)
         await self.refresh_announcement(event_id)
@@ -377,11 +383,12 @@ class Engine:
         elif action == "start":
             await self._start_from_button(interaction, event)
         elif action == "rules":
-            embed = discord.Embed(title=f"📜  RÈGLES · {game.emoji} {game.name.upper()}",
-                                  description=f"*{game.short}*\n\n{game.rules}", color=game.color)
-            embed.add_field(name="⏱️ Format", value=game.describe_config(event["config"]))
+            embed = discord.Embed(title=f"{game.emoji} {game.name}",
+                                  description=f"{game.short}\n\n{game.rules}", color=SUNSHINE)
+            brand(embed, "Règles du jeu")
+            embed.add_field(name="Format", value=game.describe_config(event["config"]))
             if REWARDS_ENABLED:
-                embed.add_field(name="🎁 Récompense", value=reward_text(event))
+                embed.add_field(name="Récompense", value=reward_text(event))
             embed.set_footer(text="Participation volontaire · Fair-play avant tout")
             await send_ephemeral(interaction, embed=embed)
         elif action == "ranking":

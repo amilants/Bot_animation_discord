@@ -12,6 +12,7 @@ import discord
 from discord.ext import commands, tasks
 
 from config import DISABLED_GAMES
+from ui import SUNSHINE, brand
 
 log = logging.getLogger(__name__)
 
@@ -22,22 +23,20 @@ NEW_GAMES = ("pierre_papier_ciseaux", "rebus", "petit_bac")
 
 def new_games_embed(games: list) -> discord.Embed:
     embed = discord.Embed(
-        title="🎉  NOUVEAU : 3 JEUX MULTIJOUEURS !",
-        description=(
-            "## Défiez les autres membres !\n"
-            "Trois nouveaux jeux arrivent dans les animations :"
-        ),
-        color=discord.Color.gold(),
+        title="🎉 Nouveau : 3 jeux multijoueurs !",
+        description="Défiez les autres membres avec trois nouveaux jeux :",
+        color=SUNSHINE,
     )
+    brand(embed, "Nouveautés")
     for game in games:
-        embed.add_field(name=f"{game.emoji}  {game.name}", value=game.short, inline=False)
+        embed.add_field(name=f"{game.emoji} {game.name}", value=game.short, inline=False)
     embed.add_field(
-        name="🚀  Comment jouer ?",
+        name="Comment jouer ?",
         value=(
-            "👉 Tape **`/animation lancer`** et choisis ton jeu\n"
-            "✂️ Pierre-papier-ciseaux : **2 places** pour un duel, **plus de 2** pour un tournoi\n"
-            "⏳ Les inscriptions restent ouvertes **2 minutes**\n"
-            "📜 Bouton **Règles** sur chaque annonce de partie"
+            "Tape **`/animation lancer`** et choisis ton jeu.\n"
+            "Pierre-papier-ciseaux : **2 places** pour un duel, **plus de 2** pour un tournoi.\n"
+            "Les inscriptions restent ouvertes **2 minutes**.\n"
+            "Le bouton **Règles** de chaque annonce explique le jeu."
         ),
         inline=False,
     )

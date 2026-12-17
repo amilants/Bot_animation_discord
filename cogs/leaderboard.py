@@ -7,8 +7,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from config import REWARDS_ENABLED, XP_PER_LEVEL
-from ui import REWARD_LABELS, leaderboard_embed, progress_bar, send_ephemeral
+from config import REWARDS_ENABLED, XP_PARTICIPATION, XP_PER_LEVEL, XP_WIN
+from ui import REWARD_LABELS, SUNSHINE, brand, leaderboard_embed, progress_bar, send_ephemeral
 from utils import format_amount, level_for_xp, month_start_ts
 
 
@@ -48,28 +48,29 @@ class LeaderboardCog(commands.Cog):
         win_rate = round(100 * wins / played) if played else 0
 
         embed = discord.Embed(
-            title=f"👤  {target.display_name}",
+            title=discord.utils.escape_markdown(target.display_name)[:256],
             description=(
-                f"## ⭐ Niveau {level}\n"
-                f"{progress_bar(progress, XP_PER_LEVEL, 12)}  **{progress}** / {XP_PER_LEVEL} XP\n"
-                f"*Encore {XP_PER_LEVEL - progress} XP avant le niveau {level + 1} !*"
+                f"**Niveau {level}**\n\n"
+                f"Progression\n{progress_bar(progress, XP_PER_LEVEL)} **{progress} / {XP_PER_LEVEL} XP**\n"
+                f"Encore {XP_PER_LEVEL - progress} XP avant le niveau {level + 1}"
             ),
-            color=discord.Color.blurple(),
+            color=SUNSHINE,
         )
-        embed.set_thumbnail(url=target.display_avatar.url)
-        embed.add_field(name="✨ XP totale", value=f"**{format_amount(player['xp'])}**")
-        embed.add_field(name="📅 XP ce mois-ci", value=f"**{format_amount(monthly)}**")
-        embed.add_field(name="​", value="​")
-        embed.add_field(name="🎮 Parties jouées", value=f"**{played}**")
-        embed.add_field(name="🏆 Victoires", value=f"**{wins}**")
-        embed.add_field(name="📈 Taux de victoire", value=f"**{win_rate} %**")
+        brand(embed, "Profil")
+        embed.set_thumbnail(url=target.display_avatar.url)  # avatar réel, ou celui par défaut de Discord
+        embed.add_field(name="Parties jouées", value=f"**{played}**")
+        embed.add_field(name="Victoires", value=f"**{wins}**")
+        embed.add_field(name="Taux de victoire", value=f"**{win_rate} %**")
+        embed.add_field(name="XP totale", value=f"**{format_amount(player['xp'])} XP**")
+        embed.add_field(name="XP ce mois-ci", value=f"**{format_amount(monthly)} XP**")
+        embed.add_field(name="\u200b", value="\u200b")  # garde l'alignement sur trois colonnes
 
         totals = await db.reward_totals(interaction.guild_id, target.id) if REWARDS_ENABLED else []
         if totals:
             lines = [f"{REWARD_LABELS[r['status']]} : **{format_amount(r['total'])} {r['currency']}** ({r['n']})"
                      for r in totals]
-            embed.add_field(name="🎁 Récompenses", value="\n".join(lines), inline=False)
-        embed.set_footer(text="+10 XP par partie · +50 XP par victoire · /classement pour te comparer")
+            embed.add_field(name="Récompenses", value="\n".join(lines), inline=False)
+        embed.set_footer(text=f"+{XP_PARTICIPATION} XP par partie · +{XP_WIN} XP par victoire · /classement pour te comparer")
         await send_ephemeral(interaction, embed=embed)
 
 

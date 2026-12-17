@@ -9,7 +9,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from database import ACTIVE_STATUSES
-from ui import send_ephemeral
+from ui import ERROR, brand, send_ephemeral
 from utils import format_amount
 
 log = logging.getLogger(__name__)
@@ -89,14 +89,15 @@ class ModerationCog(commands.Cog):
         if garder_epingles:
             kept.insert(0, "les messages épinglés")
         embed = discord.Embed(
-            title="⚠️  CONFIRMER LE NETTOYAGE",
+            title="Confirmer le nettoyage",
             description=(
                 f"Tu vas supprimer {scope} de {channel.mention}.\n\n"
-                f"🛡️ Seront conservés : {' et '.join(kept)}.\n\n"
-                "**Cette action est définitive.**"
+                f"Seront conservés : {' et '.join(kept)}.\n\n"
+                "⚠️ **Cette action est définitive.**"
             ),
-            color=discord.Color.red(),
+            color=ERROR,
         )
+        brand(embed, "Modération")
         embed.set_footer(text="Sans réponse dans 60 secondes, le nettoyage est annulé.")
         view = ConfirmPurge()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)

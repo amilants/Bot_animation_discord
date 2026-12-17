@@ -283,7 +283,7 @@ class MultiplayerGameTests(unittest.IsolatedAsyncioTestCase):
         await self.tick(23)
         message = self.channel.sent[-1]
         if st["items"][0].get("hint"):
-            self.assertTrue(any(f.name == "💡 Second indice" and "à mi-temps" not in f.value
+            self.assertTrue(any(f.name == "Second indice" and "à mi-temps" not in f.value
                                 for f in message.edits[-1]["embed"].fields))
 
         # Joueur 3 : trois mauvaises tentatives, puis refus.
@@ -426,7 +426,7 @@ class MultiplayerGameTests(unittest.IsolatedAsyncioTestCase):
         games = [self.engine.games[k] for k in NEW_GAMES]
         self.assertTrue(await cog.announce_once(config, games))
         self.assertFalse(await cog.announce_once(config, games))
-        announcements = [m for m in self.channel.sent if "NOUVEAU" in (m.kwargs["embed"].title or "")]
+        announcements = [m for m in self.channel.sent if "nouveau" in (m.kwargs["embed"].title or "").lower()]
         self.assertEqual(len(announcements), 1)
         self.assertEqual(len(announcements[0].kwargs["embed"].fields), 4)
 

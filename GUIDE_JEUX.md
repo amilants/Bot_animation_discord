@@ -161,7 +161,7 @@ posés sur ton serveur.*
 
 - **5 manches**, **90 secondes** chacune. Une **lettre** commune (jamais deux fois la même dans une
   partie) et **5 catégories** (prénom, animal, ville, métier…).
-- **📝 Remplir ma grille** ouvre ta grille privée. Tu peux la rouvrir et la modifier jusqu'à la fin du
+- **📝 Remplir mes réponses** ouvre ta grille privée. Tu peux la rouvrir et la modifier jusqu'à la fin du
   chrono. Une grille envoyée après la fin est refusée.
 - **🔒 Terminer ma grille** la verrouille, après confirmation. La manche se termine quand tout le
   monde a terminé, ou à la fin du chrono.
