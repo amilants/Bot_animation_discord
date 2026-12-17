@@ -65,7 +65,7 @@ def werewolf_embed(games: list) -> discord.Embed:
         name="Comment jouer ?",
         value=(
             f"Tape **`/animation lancer`** et choisis **{game.name}**. Les inscriptions restent ouvertes "
-            "**2 minutes**.\n"
+            "jusqu'au lancement par l'animateur (bouton **Démarrer**, 6 joueurs minimum).\n"
             "Ton rôle t'est donné en privé : bouton **Mon rôle**.\n"
             "La nuit, les rôles concernés agissent avec **Action de nuit** ; les loups se retrouvent "
             "dans leur salon secret.\n"
