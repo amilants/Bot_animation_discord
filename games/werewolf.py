@@ -276,6 +276,8 @@ class WerewolfGame(Game):
         "• **Jour** : annonce des morts, élection du capitaine (premier jour), débat, puis **vote secret** : "
         "le plus désigné est éliminé. Égalité : second tour, puis personne. Le capitaine compte double.\n"
         "• Les morts deviennent spectateurs : plus de vote, plus d'action.\n"
+        "• Pendant la partie, seuls les joueurs vivants écrivent dans le salon, le jour uniquement : "
+        "la nuit, silence complet.\n"
         "• **Village** : éliminer tous les loups. **Meute** : être au moins aussi nombreux que les autres. "
         "**Amoureux de camps opposés** : rester seuls survivants.\n"
         "• Rôles : Loup-garou, Villageois, Voyante, Sorcière, Chasseur, Cupidon, Salvateur, Renard "
@@ -453,6 +455,88 @@ class WerewolfGame(Game):
                     pass
             return None
 
+    # ----------------------------------------------- salon principal : qui peut écrire
+    @staticmethod
+    def _snapshot(channel: Any) -> list | None:
+        """Permissions d'origine du salon de jeu, pour les rétablir à la fin."""
+        overwrites = getattr(channel, "overwrites", None)
+        if not isinstance(overwrites, dict) or not hasattr(channel, "edit"):
+            return None
+        snapshot = []
+        for target, overwrite in overwrites.items():
+            allow, deny = overwrite.pair()
+            kind = "role" if isinstance(target, discord.Role) or getattr(target, "type", None) is discord.Role \
+                else "member"
+            snapshot.append([target.id, kind, allow.value, deny.value])
+        return snapshot
+
+    @staticmethod
+    def _from_snapshot(snapshot: list) -> dict:
+        return {
+            discord.Object(id=tid, type=discord.Role if kind == "role" else discord.Member):
+                discord.PermissionOverwrite.from_pair(discord.Permissions(allow), discord.Permissions(deny))
+            for tid, kind, allow, deny in snapshot
+        }
+
+    def _writers(self, state: dict) -> list[int] | None:
+        """Joueurs autorisés à écrire (None = permissions d'origine)."""
+        phase = state.get("phase")
+        if phase == "finished":
+            return None
+        if phase in ("night", "witch"):
+            return []
+        return sorted(state["alive"])
+
+    async def _sync_main(self, ctx: GameContext, *, restore: bool = False) -> None:
+        """La nuit personne n'écrit dans le salon de jeu ; le jour, seuls les participants vivants."""
+        state = ctx.state
+        snapshot = state.get("main_snapshot")
+        if snapshot is None:
+            return
+        writers = None if restore else self._writers(state)
+        if writers == state.get("main_writers") and not restore:
+            return
+        try:
+            channel = await ctx.engine.get_channel(ctx.event["channel_id"])
+            guild = channel.guild
+            perms = channel.permissions_for(guild.me)
+            if not (perms.manage_roles or guild.me.guild_permissions.administrator):
+                if not state.get("main_warned"):
+                    state["main_warned"] = True
+                    log.warning("Loup-Garou #%s : le bot n'a pas « Gérer les permissions » sur le salon de jeu, "
+                                "le salon reste ouvert à tous.", ctx.event_id)
+                return
+            overwrites = self._from_snapshot(snapshot)
+            if writers is not None:
+                me = guild.me
+                for target, overwrite in overwrites.items():
+                    if target.id != me.id:
+                        overwrite.update(send_messages=None, send_messages_in_threads=None,
+                                         create_public_threads=None, create_private_threads=None)
+                everyone = discord.Object(id=guild.default_role.id, type=discord.Role)
+                base = overwrites.get(everyone) or next(
+                    (o for t, o in overwrites.items() if t.id == guild.default_role.id), None)
+                if base is None:
+                    base = discord.PermissionOverwrite()
+                    overwrites[everyone] = base
+                base.update(send_messages=False, send_messages_in_threads=False,
+                            create_public_threads=False, create_private_threads=False)
+                bot_key = next((t for t in overwrites if t.id == me.id), discord.Object(id=me.id, type=discord.Member))
+                bot = overwrites.get(bot_key) or discord.PermissionOverwrite()
+                bot.update(view_channel=True, send_messages=True, embed_links=True, read_message_history=True)
+                overwrites[bot_key] = bot
+                for uid in writers:
+                    key = next((t for t in overwrites if t.id == uid), discord.Object(id=uid, type=discord.Member))
+                    overwrite = overwrites.get(key) or discord.PermissionOverwrite()
+                    overwrite.update(send_messages=True)
+                    overwrites[key] = overwrite
+            await channel.edit(overwrites=overwrites, reason=f"Loup-Garou #{ctx.event_id}")
+            state["main_writers"] = writers
+            if restore:
+                state["main_snapshot"] = None
+        except Exception as exc:
+            log.warning("Loup-Garou #%s : permissions du salon de jeu non modifiées (%s)", ctx.event_id, exc)
+
     async def _wolf_channel(self, ctx: GameContext) -> Any:
         channel_id = ctx.state.get("wolf_channel")
         if not channel_id:
@@ -552,7 +636,10 @@ class WerewolfGame(Game):
             if member is not None:
                 state["names"][str(uid)] = getattr(member, "display_name", None) or str(member)
         wolves = self._alive_with(state, WOLF)
-        state["wolf_channel"] = await self._create_wolf_channel(ctx, channel, guild, wolves)
+        if len(wolves) >= 2:  # un loup seul n'a personne à qui parler : pas d'espace privé
+            state["wolf_channel"] = await self._create_wolf_channel(ctx, channel, guild, wolves)
+        state["main_snapshot"] = self._snapshot(channel)
+        await self._sync_main(ctx)
         for uid in players:
             await self._dm(ctx, uid, self._role_embed(ctx, uid))
 
@@ -593,9 +680,10 @@ class WerewolfGame(Game):
             "Les personnages concernés effectuent leurs actions en privé avec **Action de nuit**.",
             NIGHT_COLOR,
         )
-        embed.set_footer(text="Morts : spectateurs, plus d'action ni de vote")
+        embed.set_footer(text="Silence : personne n'écrit dans le salon pendant la nuit")
         await self._post(ctx, embed, self._public_view(
             ctx, ("lg_night", "Action de nuit", "🌙", discord.ButtonStyle.primary)), interactive=True)
+        await self._sync_main(ctx)
         await self._update_wolf_access(ctx, can_write=True)
         await self._wolf_post(ctx, self._pack_embed(ctx), self._pack_view(ctx))
 
@@ -616,8 +704,7 @@ class WerewolfGame(Game):
         if victim is not None and night["guard"] is not None and int(night["guard"]) == victim:
             victim = None  # protégé par le Salvateur
         night["victim"] = victim
-        state["phase"] = "witch"
-        self._next_token(ctx)
+        state["phase"] = "witch"  # même jeton que la nuit : le bouton « Action de nuit » reste valable
         ctx.set_deadline(WITCH_SECONDS)
         witches = self._alive_with(state, WITCH)
         if witches and (state["potions"]["life"] or state["potions"]["death"]):
@@ -662,6 +749,7 @@ class WerewolfGame(Game):
             NIGHT_COLOR, "Loup-Garou · Meute"))
         dead = await self._kill(ctx, list(dict.fromkeys(kills)))
         state["deaths_this_cycle"] += len(dead)
+        await self._sync_main(ctx)  # le jour se lève : les survivants peuvent parler
         body = self._death_lines(state, dead) or "Personne n'est mort cette nuit."
         embed = self._embed(f"Jour {state['cycle']:02d} — Le village se réveille", body, SUNSET)
         embed.add_field(name="Survivants", value=f"**{len(state['alive'])}** · {self._survivors(state)}"[:1024],
@@ -697,6 +785,8 @@ class WerewolfGame(Game):
                 state["pending"].append({"type": "successor", "uid": uid})
         if wolf_died:  # les morts n'arrivent qu'aux résolutions : salon fermé à l'écriture
             await self._update_wolf_access(ctx, can_write=False)
+        if dead:
+            await self._sync_main(ctx)  # les morts deviennent spectateurs
         return dead
 
     async def _continue(self, ctx: GameContext) -> GameResult | None:
@@ -894,6 +984,7 @@ class WerewolfGame(Game):
         state["phase"] = "finished"
         await self._close_public(ctx)
         await self._delete_wolf_channel(ctx)
+        await self._sync_main(ctx, restore=True)
         winners = winners_for(state, outcome)
         minutes = max(1, round((ctx.now - state.get("started_at", ctx.now)) / 60))
         reveal = []
@@ -921,6 +1012,7 @@ class WerewolfGame(Game):
     async def on_cancel(self, ctx: GameContext) -> None:
         await self._close_public(ctx)
         await self._delete_wolf_channel(ctx)
+        await self._sync_main(ctx, restore=True)
 
     # --------------------------------------------------------- cartes privées
     def _role_embed(self, ctx: GameContext, uid: int) -> discord.Embed:
@@ -932,8 +1024,12 @@ class WerewolfGame(Game):
                             ERROR if role == WOLF else SUNSHINE, "Loup-Garou · Rôle secret")
         if role == WOLF:
             allies = [u for u in state["players"] if self._role(state, u) == WOLF and u != uid]
-            where = (f"Espace secret : <#{state['wolf_channel']}>" if state.get("wolf_channel")
-                     else "Espace secret : bouton **Action de nuit** (relais privé du bot).")
+            if not allies:
+                where = "Tu chasses seul : vote pour ta victime avec **Action de nuit**."
+            elif state.get("wolf_channel"):
+                where = f"Espace secret : <#{state['wolf_channel']}>"
+            else:
+                where = "Espace secret : bouton **Action de nuit** (relais privé du bot)."
             embed.add_field(name="La meute", value=(" · ".join(
                 f"<@{u}> ({self._name(state, u)})" + ("" if u in state["alive"] else " 💀") for u in allies)
                 or "Tu es le seul loup.") + f"\n{where}", inline=False)
@@ -1024,7 +1120,8 @@ class WerewolfGame(Game):
                 lines.append("Votes : " + " · ".join(f"{self._name(state, t)} ({n})" for t, n in tally.most_common()))
             view.add_item(ChoiceSelect(self, ctx.event_id, "wolf", token, self._options(state, targets),
                                        placeholder="Choisir la victime"))
-            if not state.get("wolf_channel"):
+            pack = [u for u in state["players"] if self._role(state, u) == WOLF]
+            if not state.get("wolf_channel") and len(pack) >= 2:
                 relay = state.get("relay", [])
                 if relay:
                     lines.append("\n**Messages de la meute**\n" + "\n".join(relay[-RELAY_KEEP:]))
@@ -1252,8 +1349,9 @@ class WerewolfGame(Game):
 
     async def _relay(self, ctx: GameContext, interaction: discord.Interaction, uid: int, raw: str) -> None:
         state = ctx.state
+        pack = [u for u in state["players"] if self._role(state, u) == WOLF]
         if uid not in state["alive"] or self._role(state, uid) != WOLF or state.get("phase") not in ("night", "witch") \
-                or state.get("wolf_channel"):
+                or state.get("wolf_channel") or len(pack) < 2:
             await send_ephemeral(interaction, "Action impossible pour toi en ce moment.")
             return
         text = _clean(raw.strip())[:RELAY_MAX_LENGTH]

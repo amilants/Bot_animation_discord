@@ -87,8 +87,38 @@ class CompositionTests(unittest.TestCase):
 
 # ------------------------------------------------------------------ faux salon privé
 class FakeRole:
+    type = discord.Role  # comme un discord.Object typé « rôle »
+
     def __init__(self, rid):
         self.id = rid
+
+
+class FakeMainChannel(FakeChannel):
+    """Salon de jeu avec des permissions modifiables."""
+
+    def __init__(self, guild):
+        super().__init__(1)
+        self.guild = guild
+        self.overwrites = {guild.default_role: discord.PermissionOverwrite(view_channel=True),
+                           FakeRole(555): discord.PermissionOverwrite(send_messages=True)}  # rôle « Membre »
+        self.original = {k.id: v.pair() for k, v in self.overwrites.items()}
+
+    def permissions_for(self, target):
+        return SimpleNamespace(view_channel=True, send_messages=True, embed_links=True, manage_roles=True)
+
+    async def edit(self, *, overwrites, reason=None):
+        self.overwrites = overwrites
+
+    def can_write(self, uid):
+        """Écriture effective d'un simple membre (sans droits d'admin)."""
+        member = next((o for k, o in self.overwrites.items() if k.id == uid), None)
+        if member is not None and member.send_messages is not None:
+            return member.send_messages
+        role = next((o for k, o in self.overwrites.items() if k.id == 555), None)
+        if role is not None and role.send_messages is not None:
+            return role.send_messages
+        everyone = next(o for k, o in self.overwrites.items() if k.id == self.guild.default_role.id)
+        return everyone.send_messages is not False
 
 
 class FakeWolfChannel(FakeChannel):
@@ -114,9 +144,9 @@ class FakeWolfChannel(FakeChannel):
 
 class FakeGuild:
     def __init__(self, allowed=True):
-        self.default_role = FakeRole(GUILD)
+        self.default_role = FakeRole(1000)  # @everyone (identifiant distinct des joueurs)
         self.me = FakeRole(0)
-        self.me.guild_permissions = SimpleNamespace(manage_channels=allowed, manage_roles=allowed)
+        self.me.guild_permissions = SimpleNamespace(manage_channels=allowed, manage_roles=allowed, administrator=False)
         self.created: list[FakeWolfChannel] = []
 
     def get_member(self, uid):
@@ -537,6 +567,61 @@ class WerewolfGameTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Loup-Garou", text)
         self.assertIn("parties test", text)
         self.assertIn("Interrompre", text)
+
+    async def test_witch_uses_public_night_button(self):
+        roles = {1: ww.WOLF, 2: ww.SEER, 3: ww.WITCH, 4: ww.VILLAGER, 5: ww.VILLAGER, 6: ww.VILLAGER}
+        await self.launch(roles)
+        night_token = (await self.state())["token"]  # jeton du bouton du message public de la nuit
+        await self.choose(1, "wolf", 4)
+        await self.advance()
+        self.assertEqual((await self.state())["phase"], "witch")
+        card = await self.press(3, "lg_night", arg=str(night_token))
+        self.assertNotEqual(card.last, TOO_LATE)
+        payload = card.response.payloads[-1]
+        self.assertIn("Les loups ont attaqué", str(payload["embed"].to_dict()))
+        labels = [getattr(item, "label", None) for item in payload["view"].children]
+        self.assertIn("Potion de vie", labels)
+        await self.choose(3, "witch_save", token=night_token)
+        await self.advance()
+        self.assertIn(4, (await self.state())["alive"])
+
+    async def test_single_wolf_has_no_private_space(self):
+        self.use_guild(allowed=True)
+        roles = {1: ww.WOLF, 2: ww.SEER, 3: ww.WITCH, 4: ww.VILLAGER, 5: ww.VILLAGER, 6: ww.VILLAGER}
+        await self.launch(roles)
+        self.assertEqual(self.guild.created, [])
+        self.assertIsNone((await self.state())["wolf_channel"])
+        card = await self.press(1, "lg_night")
+        labels = [getattr(item, "label", None) for item in card.response.payloads[-1]["view"].children]
+        self.assertNotIn("Écrire à la meute", labels)
+        refused = await self.choose(1, "relay", "seul")
+        self.assertIn("impossible", refused.last)
+        role_card = await self.press(1, "lg_role", arg="")
+        self.assertIn("Tu chasses seul", str(role_card.response.payloads[-1]["embed"].to_dict()))
+
+    async def test_main_channel_silence_at_night_and_players_only_by_day(self):
+        guild = FakeGuild(allowed=True)
+        self.channel = FakeMainChannel(guild)
+        self.use_guild(allowed=True)
+        self.guild = guild
+        self.channel.guild = guild
+        self.bot.guild = guild
+        roles = {1: ww.WOLF, 2: ww.SEER, 3: ww.WITCH, 4: ww.VILLAGER, 5: ww.VILLAGER, 6: ww.VILLAGER}
+        await self.launch(roles)
+        # nuit : personne n'écrit (ni joueurs, ni membres), le bot oui
+        for uid in (1, 4, 99):
+            self.assertFalse(self.channel.can_write(uid), uid)
+        self.assertTrue(self.channel.can_write(0))
+        await self.choose(1, "wolf", 4)
+        await self.advance()
+        await self.advance()  # jour : survivants seulement
+        for uid in (1, 2, 3, 5, 6):
+            self.assertTrue(self.channel.can_write(uid), uid)
+        self.assertFalse(self.channel.can_write(4))  # mort : spectateur
+        self.assertFalse(self.channel.can_write(99))  # non-participant
+        await self.engine.cancel(self.eid, actor_id=9, reason="test")
+        restored = {k.id: v.pair() for k, v in self.channel.overwrites.items()}
+        self.assertEqual(restored, self.channel.original)  # permissions d'origine rétablies
 
     async def test_registration_has_no_timer(self):
         event = await self.engine.create_event(guild_id=GUILD, channel=self.channel, created_by=9,
