@@ -3,7 +3,7 @@
 - Pendant l'état « registration », chacun envoie sa photo (bouton + formulaire). Elle est
   republiée par le bot dans le salon du concours : c'est cette copie qui fait foi.
 - L'échéance des inscriptions est l'heure du vote : le moteur appelle alors `start()`.
-- Vote réservé aux participants, une voix chacun, jamais pour soi, et public.
+- Vote ouvert à tous les membres, une voix chacun, jamais pour soi, et public.
 
 Les photos sont notées dans la table `submissions` (manche 0) : identifiant du message et nom
 affiché. Les liens d'images Discord expirent : ils sont relus dans le message à chaque affichage.
@@ -181,7 +181,7 @@ class TenuesGame(Game):
     rules = (
         "**1.** Clique sur **Envoyer ma tenue** et choisis ta photo : elle est publiée avec ton nom, et un message si tu veux.\n"
         "**2.** Une seule photo par personne. Tu peux la remplacer ou la retirer jusqu'au vote.\n"
-        "**3.** À l'heure annoncée, le vote s'ouvre tout seul, pour les participants uniquement.\n"
+        "**3.** À l'heure annoncée, le vote s'ouvre tout seul, pour tout le monde, même sans avoir participé.\n"
         "**4.** Une voix chacun, pas pour soi-même, modifiable jusqu'à la fin. **Les votes sont publics.**\n"
         "**5.** La tenue la plus choisie gagne ; en cas d'égalité, la victoire est partagée.\n"
         "**6.** Le gagnant choisit le thème du concours suivant (à égalité : le premier qui le propose)."
@@ -196,7 +196,7 @@ class TenuesGame(Game):
     anytime_actions = frozenset({"tenue_envoyer", "tenue_photos", "tenue_theme"})
 
     def describe_config(self, config: dict) -> str:
-        return f"Vote de {duration_label(config.get('duration', self.default_duration))}, entre participants"
+        return f"Vote de {duration_label(config.get('duration', self.default_duration))}, ouvert à tous"
 
     async def launch_error(self, db: "Database", guild_id: int, channel_id: int) -> str | None:
         event = await self.latest(db, guild_id, ACTIVE_STATUSES)
@@ -443,11 +443,11 @@ class TenuesGame(Game):
         embed = discord.Embed(
             title="🗳️ Quelle est ta tenue préférée ?",
             description=(f"**{ctx.config.get('theme') or self.name}**\n{end}\n"
-                         "Réservé aux participants : une voix chacun, pas pour soi-même.\n\n" + "\n".join(shown)),
+                         "Ouvert à tout le monde : une voix chacun, pas pour soi-même.\n\n" + "\n".join(shown)),
             color=NEUTRAL if closed else SUNSET,
         )
         brand(embed, f"{self.name} #{ctx.event_id}")
-        embed.set_footer(text=f"Votes exprimés : {len(ctx.state['votes'])}/{len(entries)} · Votes publics")
+        embed.set_footer(text=f"Votes exprimés : {len(ctx.state['votes'])} · Votes publics")
         if closed:
             return embed, None
         view = discord.ui.View(timeout=None)
@@ -462,19 +462,15 @@ class TenuesGame(Game):
             await ctx.edit_message(ctx.state["message_id"], embed=embed, view=view)
 
     @staticmethod
-    def _vote_error(ctx: GameContext, user_id: int, entries: list[dict]) -> str | None:
-        if ctx.now > ctx.state["deadline"]:
-            return TOO_LATE
-        if user_id not in {e["uid"] for e in entries}:
-            return "Le vote est réservé aux personnes qui ont envoyé une tenue."
-        return None
+    def _vote_error(ctx: GameContext) -> str | None:
+        return TOO_LATE if ctx.now > ctx.state["deadline"] else None
 
     async def on_action(self, ctx: GameContext, interaction: discord.Interaction, action: str, arg: str) -> None:
         if action != "tenue_voter":
             await send_ephemeral(interaction, "Action inconnue.")
             return
         entries = await self.entries(ctx.db, ctx.event_id)
-        error = self._vote_error(ctx, interaction.user.id, entries)
+        error = self._vote_error(ctx)
         others = [e for e in entries if e["uid"] != interaction.user.id]
         if error or not others:
             await send_ephemeral(interaction, error or "Il n'y a pas d'autre tenue en lice.")
@@ -497,7 +493,7 @@ class TenuesGame(Game):
 
     async def record_vote(self, ctx: GameContext, interaction: discord.Interaction, target: int) -> None:
         entries = await self.entries(ctx.db, ctx.event_id)
-        error = self._vote_error(ctx, interaction.user.id, entries)
+        error = self._vote_error(ctx)
         if error is None and target == interaction.user.id:
             error = "Tu ne peux pas voter pour ta propre tenue."
         if error is None and target not in {e["uid"] for e in entries}:

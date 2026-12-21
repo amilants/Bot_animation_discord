@@ -194,7 +194,7 @@ Il se joue dans son **propre salon**, avec ses propres commandes :
   facultatif** (300 caractères), remplaçable jusqu'au vote.
 - À l'heure choisie (fuseau du serveur), le **vote s'ouvre tout seul**. Si l'heure est déjà passée, c'est
   pour le lendemain. Il faut au moins **2 tenues**, sinon le concours est annulé.
-- Seuls les **participants** votent : une voix, pas pour soi. **Les votes sont publics.**
+- **Tout le monde** peut voter, même sans avoir participé : une voix, pas pour soi. **Les votes sont publics.**
 - La tenue la plus choisie gagne ; égalité = victoire partagée. **Ce jeu ne rapporte pas d'XP** et ne
   compte pas dans le classement.
 - Le **gagnant choisit le thème suivant** avec le bouton **🎨 Choisir le thème** sous les résultats (à égalité :

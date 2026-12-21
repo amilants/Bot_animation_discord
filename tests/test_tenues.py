@@ -150,7 +150,8 @@ class TenuesTests(unittest.IsolatedAsyncioTestCase):
         vote_card = self.channel.sent[-1]
         self.assertIn("préférée", vote_card.kwargs["embed"].title)
         self.assertIn("fermés", (await self.send_photo(eid, 4)).last)  # trop tard
-        self.assertIn("réservé", (await self.click(eid, 4, "tenue_voter")).last)  # non participant
+        menu = (await self.click(eid, 4, "tenue_voter")).response.payloads[-1]["view"].children[0]
+        self.assertEqual(len(menu.options), 3)  # non participant : peut voter pour toutes les tenues
 
         menu = (await self.click(eid, 1, "tenue_voter")).response.payloads[-1]["view"].children[0]
         self.assertEqual([o.label for o in menu.options], ["Joueur 2", "Joueur 3"])  # pas soi-même
@@ -158,9 +159,10 @@ class TenuesTests(unittest.IsolatedAsyncioTestCase):
         await self.vote(eid, 1, 3)
         await self.vote(eid, 1, 2)  # changement d'avis
         await self.vote(eid, 3, 2)
+        self.assertIn("enregistré", (await self.vote(eid, 4, 2)).last)
         description = self.card(vote_card).description
-        self.assertIn("<@2> · **2 votes**", description)
-        self.assertIn("Voix de <@1>, <@3>", description)  # vote non anonyme
+        self.assertIn("<@2> · **3 votes**", description)
+        self.assertIn("Voix de <@1>, <@3>, <@4>", description)  # vote non anonyme
 
         self.clock.advance(601)
         await self.engine.tick()
