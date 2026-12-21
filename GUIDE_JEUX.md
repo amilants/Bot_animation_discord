@@ -190,7 +190,8 @@ Il se joue dans son **propre salon**, avec ses propres commandes :
 | `/tenues photos` | tout le monde | Revoir les tenues déjà envoyées. |
 | `/tenues retirer` | animateurs | Retirer la photo d'un membre. |
 
-- **📸 Envoyer ma tenue** : une photo par personne, publiée avec son nom, remplaçable jusqu'au vote.
+- **📸 Envoyer ma tenue** : une photo par personne, publiée avec son nom et un **message
+  facultatif** (300 caractères), remplaçable jusqu'au vote.
 - À l'heure choisie (fuseau du serveur), le **vote s'ouvre tout seul**. Si l'heure est déjà passée, c'est
   pour le lendemain. Il faut au moins **2 tenues**, sinon le concours est annulé.
 - Seuls les **participants** votent : une voix, pas pour soi. **Les votes sont publics.**

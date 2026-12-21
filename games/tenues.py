@@ -49,6 +49,7 @@ MAX_PLAYERS = 100  # quatre menus de 25 noms au plus pour voter
 PAGE_SIZE = 5
 THEME_ROUND = 1  # manche de `submissions` où est noté le thème choisi par le gagnant
 DEFAULT_VOTE_HOUR = "22h30"  # clôture des envois et ouverture du vote
+MAX_MESSAGE = 300  # message facultatif joint à la photo
 CLOSED = "⏱️ Les envois sont fermés : le concours n'accepte plus de photo."
 
 _HOUR = re.compile(r"^\s*(\d{1,2})\s*(?:[hH:]\s*(\d{2})?)?\s*$")
@@ -115,13 +116,17 @@ def message_image(message: Any) -> Any | None:
 
 # ------------------------------------------------------------------ interface
 class PhotoModal(discord.ui.Modal, title="Ma tenue"):
-    def __init__(self, game: "TenuesGame", event_id: int) -> None:
+    def __init__(self, game: "TenuesGame", event_id: int, message: str = "") -> None:
         super().__init__()
         self.game, self.event_id = game, event_id
         self.upload = discord.ui.FileUpload(min_values=1, max_values=1, required=True)
         self.add_item(discord.ui.Label(
             text="Ta photo", component=self.upload,
             description="PNG, JPG, WEBP ou GIF, 10 Mo maximum. Publiée avec ton nom."))
+        self.message = discord.ui.TextInput(style=discord.TextStyle.paragraph, required=False,
+                                            max_length=MAX_MESSAGE, default=message or None)
+        self.add_item(discord.ui.Label(text="Ton message (facultatif)", component=self.message,
+                                       description="Affiché avec ta photo."))
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
@@ -129,7 +134,7 @@ class PhotoModal(discord.ui.Modal, title="Ma tenue"):
             await send_ephemeral(interaction, "Aucune photo reçue, réessaie.")
             return
         engine = interaction.client.engine  # type: ignore[attr-defined]
-        await self.game.submit(engine, interaction, self.event_id, self.upload.values[0])
+        await self.game.submit(engine, interaction, self.event_id, self.upload.values[0], self.message.value)
 
     async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
         log.error("Envoi de tenue impossible (animation #%s)", self.event_id, exc_info=error)
@@ -174,7 +179,7 @@ class TenuesGame(Game):
     gives_xp = False
     short = "Envoie la photo de ta tenue, puis vote pour ta préférée."
     rules = (
-        "**1.** Clique sur **Envoyer ma tenue** et choisis ta photo : elle est publiée avec ton nom.\n"
+        "**1.** Clique sur **Envoyer ma tenue** et choisis ta photo : elle est publiée avec ton nom, et un message si tu veux.\n"
         "**2.** Une seule photo par personne. Tu peux la remplacer ou la retirer jusqu'au vote.\n"
         "**3.** À l'heure annoncée, le vote s'ouvre tout seul, pour les participants uniquement.\n"
         "**4.** Une voix chacun, pas pour soi-même, modifiable jusqu'à la fin. **Les votes sont publics.**\n"
@@ -216,10 +221,14 @@ class TenuesGame(Game):
         return event["channel_id"] if event else None
 
     async def entries(self, db: "Database", event_id: int) -> list[dict]:
-        """Tenues en lice : [{uid, name, message_id}], dans l'ordre d'envoi."""
+        """Tenues en lice : [{uid, name, message_id, text}], dans l'ordre d'envoi."""
         members = set(await db.participant_ids(event_id))
         return [{"uid": row["user_id"], **json.loads(row["answer"])}
                 for row in await db.submissions(event_id, 0) if row["user_id"] in members]
+
+    @staticmethod
+    def _quote(text: str) -> str:
+        return f"\n> {text}" if text else ""
 
     @staticmethod
     def photo_link(event: dict, entry: dict) -> str:
@@ -279,10 +288,12 @@ class TenuesGame(Game):
         elif event["status"] != "registration":
             await send_ephemeral(interaction, CLOSED)
         else:
-            await interaction.response.send_modal(PhotoModal(self, event["id"]))
+            old = await engine.db.get_submission(event["id"], interaction.user.id, 0)
+            message = json.loads(old["answer"]).get("text", "") if old else ""  # repris si la photo est remplacée
+            await interaction.response.send_modal(PhotoModal(self, event["id"], message))
 
     async def submit(self, engine: "Engine", interaction: discord.Interaction, event_id: int,
-                     attachment: Any) -> None:
+                     attachment: Any, text: str = "") -> None:
         """Publie la photo d'un membre et l'inscrit ; une nouvelle photo remplace la précédente."""
         extension = IMAGE_TYPES.get((attachment.content_type or "").split(";")[0].strip().lower())
         if extension is None:
@@ -292,6 +303,7 @@ class TenuesGame(Game):
             await send_ephemeral(interaction, "Ta photo est trop lourde : 10 Mo maximum.")
             return
         data = await attachment.read()
+        text = " ".join((text or "").split())[:MAX_MESSAGE]
         user = interaction.user
         name = getattr(user, "display_name", None) or str(user.id)
         async with engine.event_lock(event_id):
@@ -306,7 +318,7 @@ class TenuesGame(Game):
                 await send_ephemeral(interaction, "Le concours est complet." if joined == "full" else CLOSED)
                 return
             old = await engine.db.get_submission(event_id, user.id, 0)
-            embed = discord.Embed(description=f"La tenue de <@{user.id}>", color=SUNSHINE)
+            embed = discord.Embed(description=f"La tenue de <@{user.id}>" + self._quote(text), color=SUNSHINE)
             brand(embed, event["config"].get("theme") or self.name)
             embed.set_image(url=f"attachment://tenue.{extension}")
             try:
@@ -321,7 +333,7 @@ class TenuesGame(Game):
                                                   "« Envoyer des messages » et « Joindre des fichiers » dans le salon.")
                 return
             await engine.db.replace_submission(
-                event_id, user.id, 0, json.dumps({"name": name[:80], "message_id": message.id}), now)
+                event_id, user.id, 0, json.dumps({"name": name[:80], "message_id": message.id, "text": text}), now)
             if old:
                 await self._delete_photo(engine, event, json.loads(old["answer"])["message_id"])
         await send_ephemeral(interaction, "📸 Ta nouvelle photo remplace la précédente." if old else
@@ -386,7 +398,8 @@ class TenuesGame(Game):
                 log.warning("Photo %s illisible : %s", entry["message_id"], exc)
             container.add_item(discord.ui.TextDisplay(
                 f"**La tenue de <@{entry['uid']}>** · "
-                + (self.photo_link(event, entry) if image else "*photo indisponible*")))
+                + (self.photo_link(event, entry) if image else "*photo indisponible*")
+                + self._quote(entry.get("text", ""))))
             if image:
                 container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(image.url)))
         if pages > 1:

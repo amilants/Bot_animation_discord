@@ -192,6 +192,37 @@ class TenuesTests(unittest.IsolatedAsyncioTestCase):
         await self.open_vote()  # une seule tenue : annulé
         self.assertEqual((await self.db.get_event(eid))["status"], "cancelled")
 
+    async def test_optional_message(self):
+        eid = await self.launch()
+        await self.send_photo(eid, 1)
+        self.assertEqual(self.channel.sent[-1].kwargs["embed"].description, "La tenue de <@1>")
+        interaction = self.inter(2)
+        await self.game.submit(self.engine, interaction, eid, Photo(), " Fait\n# main ! " + "x" * 400)
+        self.assertIn("\n> Fait # main !", self.channel.sent[-1].kwargs["embed"].description)
+        page = (await self.click(eid, 3, "tenue_photos")).response.payloads[-1]["view"]
+        self.assertIn("> Fait # main !", str([c.content for c in page.walk_children() if hasattr(c, "content")]))
+        modal = (await self.click(eid, 2, "tenue_envoyer")).response.modal
+        modal.to_dict()
+        self.assertTrue(modal.message.default.startswith("Fait # main !"))  # repris en cas de remplacement
+        self.assertFalse(modal.message.required)
+
+    async def test_restart_keeps_contest(self):
+        eid = await self.launch()
+        for uid in (1, 2, 3):
+            await self.send_photo(eid, uid)
+        # Redémarrage pendant les envois, puis pendant le vote : nouveau moteur, même base.
+        self.engine = self.bot.engine = Engine(self.bot, self.db, build_registry(DATA_DIR), clock=self.clock)
+        self.game = self.engine.games["tenues"]
+        await self.open_vote()
+        await self.vote(eid, 1, 2)
+        self.engine = self.bot.engine = Engine(self.bot, self.db, build_registry(DATA_DIR), clock=self.clock)
+        self.game = self.engine.games["tenues"]
+        await self.vote(eid, 3, 2)
+        self.clock.advance(5000)  # fin du vote passée pendant l'arrêt
+        await self.engine.tick()
+        self.assertEqual((await self.db.get_event(eid))["status"], "finished")
+        self.assertIn("2 votes", self.channel.sent[-2].kwargs["embed"].description)
+
     async def test_gallery_pages(self):
         eid = await self.launch()
         self.assertIn("Aucune", (await self.click(eid, 50, "tenue_photos")).last)
