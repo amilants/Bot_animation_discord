@@ -31,9 +31,7 @@ from ui import (
     NEUTRAL,
     SUCCESS,
     SUNSHINE,
-    announcement_embed,
     brand,
-    announcement_view,
     leaderboard_embed,
     mention_list,
     reward_text,
@@ -89,6 +87,12 @@ class Engine:
             channel = await self.bot.fetch_channel(channel_id)
         return channel
 
+    def event_lock(self, event_id: int) -> asyncio.Lock:
+        return self._locks[event_id]
+
+    def context(self, event: dict) -> GameContext:
+        return self._context(event, self.clock())
+
     def _context(self, event: dict, now: float) -> GameContext:
         return GameContext(engine=self, event=event, state=copy.deepcopy(event["state"]), now=now)
 
@@ -100,11 +104,11 @@ class Engine:
         if game is None:
             return
         participants = await self.db.participant_ids(event_id)
-        view = announcement_view(event)
+        embed, view = game.announcement(event, participants)
         try:
             channel = await self.get_channel(event["channel_id"])
             await edit_card(channel.get_partial_message(event["message_id"]),
-                            embed=announcement_embed(event, game, participants), view=view)
+                            embed=embed, view=view)
         except discord.HTTPException as exc:
             log.warning("Annonce #%s non mise à jour : %s", event_id, exc)
         finally:
@@ -121,12 +125,15 @@ class Engine:
         max_players: int,
         reward_amount: int,
         duration: int | None,
+        registration_deadline: float | None = None,
+        extra_config: dict | None = None,
     ) -> dict:
         game = self.games[game_key]
         guild_config = await self.db.get_config(guild_id)
         now = self.clock()
         # Sans durée d'inscription propre au jeu : ouvertes jusqu'au signal de l'animateur.
-        registration_deadline = now + game.registration_seconds if game.registration_seconds else None
+        if registration_deadline is None and game.registration_seconds:
+            registration_deadline = now + game.registration_seconds
         event_id = await self.db.create_event(
             guild_id=guild_id,
             channel_id=channel.id,
@@ -136,14 +143,14 @@ class Engine:
             reward_amount=reward_amount,
             reward_currency=guild_config["currency"],
             registration_deadline=registration_deadline,
-            config=game.build_config(duration),
+            config={**game.build_config(duration), **(extra_config or {})},
             now=now,
         )
         event = await self.db.get_event(event_id)
         assert event is not None
-        view = announcement_view(event)
+        embed, view = game.announcement(event, [])
         try:
-            message = await channel.send(**v2_kwargs({"embed": announcement_embed(event, game, []), "view": view}))
+            message = await channel.send(**v2_kwargs({"embed": embed, "view": view}))
         except discord.HTTPException:
             await self.db.cancel_event(event_id, self.clock())
             raise
@@ -257,6 +264,7 @@ class Engine:
             xp_participation=XP_PARTICIPATION,
             xp_win=XP_WIN,
             xp_eligible=result.active,
+            gives_xp=game.gives_xp,
         )
         if winners is None:  # déjà clôturée ou annulée : aucun gain créé
             return
@@ -282,18 +290,25 @@ class Engine:
                     "En attente de versement par un organisateur"
                 ),
             )
-        embed.add_field(
-            name="Expérience gagnée",
-            value=f"**+{XP_PARTICIPATION} XP** de participation"
-                  + (" (joueurs actifs)" if result.active is not None else "")
-                  + f"\n**+{XP_WIN} XP** de victoire",
-        )
-        embed.set_footer(text=f"{game.name} · Animation #{ctx.event_id} · /profil · /classement")
+        footer = f"{game.name} · Animation #{ctx.event_id}"
+        if game.gives_xp:
+            embed.add_field(
+                name="Expérience gagnée",
+                value=f"**+{XP_PARTICIPATION} XP** de participation"
+                      + (" (joueurs actifs)" if result.active is not None else "")
+                      + f"\n**+{XP_WIN} XP** de victoire",
+            )
+            footer += " · /profil · /classement"
+        embed.set_footer(text=footer)
         try:
             channel = await self.get_channel(event["channel_id"])
             await channel.send(**v2_kwargs({"embed": embed}))
         except discord.HTTPException as exc:
             log.warning("Résultats #%s non publiés : %s", ctx.event_id, exc)
+        try:
+            await game.on_finished(ctx, winners)
+        except Exception:  # la partie est déjà close : ne pas relancer le traitement
+            log.exception("Suite des résultats impossible pour #%s", ctx.event_id)
         await self.refresh_announcement(ctx.event_id)
 
     # ------------------------------------------------------------ annulation
@@ -362,7 +377,12 @@ class Engine:
             await self.refresh_announcement(event_id)
 
     async def leave(self, interaction: discord.Interaction, event_id: int) -> None:
-        result = await self.db.leave_event(event_id, interaction.user.id)
+        async with self._locks[event_id]:
+            event = await self.db.get_event(event_id)
+            result = await self.db.leave_event(event_id, interaction.user.id)
+            game = self.games.get(event["game_type"]) if event else None
+            if event is not None and game is not None and result == "left":
+                await game.on_leave(self, event, interaction.user.id)
         await send_ephemeral(interaction, LEAVE_MESSAGES[result])
         if result == "left":
             await self.refresh_announcement(event_id)
@@ -402,6 +422,8 @@ class Engine:
                 embed.add_field(name="Récompense", value=reward_text(event))
             embed.set_footer(text="Participation volontaire · Fair-play avant tout")
             await send_ephemeral(interaction, embed=embed)
+        elif action in game.anytime_actions:
+            await game.on_anytime_action(self, interaction, event, action, arg)
         elif action == "ranking":
             config = await self.db.get_config(event["guild_id"])
             await send_ephemeral(

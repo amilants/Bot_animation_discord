@@ -26,7 +26,7 @@ Python 3.10 ou plus récent requis.
 |---|---|---|
 | 1. Socle | Connexion, SQLite et migrations, configuration par serveur, permissions | ✅ |
 | 2. MVP | Quiz, Juste prix, Boîte mystère, inscriptions, scores, XP, récompenses | ✅ |
-| 2 bis. Multijoueur | Pierre-papier-ciseaux (duel, tournoi), Rébus, Petit bac | ✅ |
+| 2 bis. Multijoueur | Pierre-papier-ciseaux (duel, tournoi), Rébus, Petit bac, Loup-Garou, concours de tenues | ✅ |
 | 3. RP | Contrats mystères, `/mission`, `/preuve`, `/validation`, bingo, mallette | 🔜 |
 | 4 à 6 | Multijoueur, votes, saisonniers, programmation automatique | 🔜 |
 

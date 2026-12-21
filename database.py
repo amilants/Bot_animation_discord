@@ -390,6 +390,7 @@ class Database:
         xp_participation: int,
         xp_win: int,
         xp_eligible: Iterable[int] | None = None,
+        gives_xp: bool = True,
     ) -> list[int] | None:
         """Clôture une partie une seule fois : scores, XP et récompenses en attente.
 
@@ -425,8 +426,8 @@ class Database:
                     "UPDATE participants SET score = ?, status = ? WHERE event_id = ? AND user_id = ?",
                     (float(scores.get(uid, 0)), "winner" if is_winner else "joined", event_id, uid),
                 )
-                if uid not in eligible:
-                    continue  # inscrit mais n'a rien joué : ni XP ni partie comptée
+                if not gives_xp or uid not in eligible:
+                    continue  # jeu sans XP, ou inscrit qui n'a rien joué : ni XP ni partie comptée
                 xp = xp_participation + (xp_win if is_winner else 0)
                 await tx.execute(
                     """
@@ -543,6 +544,19 @@ class Database:
             (event_id, user_id, round_, answer, now),
         )
         return result.rowcount == 1
+
+    async def replace_submission(self, event_id: int, user_id: int, round_: int, answer: str, now: float) -> None:
+        """Enregistre une réponse à la place de la précédente."""
+        async with self.transaction() as tx:
+            await tx.execute("DELETE FROM submissions WHERE event_id = ? AND user_id = ? AND round = ?",
+                             (event_id, user_id, round_))
+            await tx.execute(
+                "INSERT INTO submissions (event_id, user_id, round, answer, submitted_at) VALUES (?, ?, ?, ?, ?)",
+                (event_id, user_id, round_, answer, now))
+
+    async def delete_submission(self, event_id: int, user_id: int, round_: int) -> None:
+        await self.execute("DELETE FROM submissions WHERE event_id = ? AND user_id = ? AND round = ?",
+                           (event_id, user_id, round_))
 
     async def get_submission(self, event_id: int, user_id: int, round_: int) -> dict | None:
         return await self.fetchone(

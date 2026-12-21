@@ -49,6 +49,9 @@ class ModerationCog(commands.Cog):
             for message_id in (event.get("message_id"), event["state"].get("message_id")):
                 if message_id:
                     ids.add(int(message_id))
+            if event["game_type"] == "tenues":  # photos du concours en cours
+                game = self.bot.engine.games["tenues"]  # type: ignore[attr-defined]
+                ids.update(e["message_id"] for e in await game.entries(self.bot.db, event["id"]))  # type: ignore[attr-defined]
         return ids
 
     @app_commands.command(name="nettoyer", description="Supprimer les messages d'un salon (irréversible)")

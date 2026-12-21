@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 import discord
 
-from ui import edit_card, send_ephemeral, stop_view, v2_kwargs
+from ui import announcement_embed, announcement_view, edit_card, send_ephemeral, stop_view, v2_kwargs
 
 if TYPE_CHECKING:
     from database import Database
@@ -97,6 +97,10 @@ class Game:
     max_duration = 600
     # Actions qui répondent par un formulaire (modal) : elles ne doivent pas être différées.
     modal_actions: frozenset[str] = frozenset()
+    # Actions du jeu acceptées quel que soit l'état de la partie (voir on_anytime_action).
+    anytime_actions: frozenset[str] = frozenset()
+    gives_xp = True  # False : ni XP, ni victoire, ni partie comptée au profil et au classement
+    command = "/animation lancer"  # commande qui lance ce jeu
 
     # Inscriptions. Les valeurs par défaut reproduisent le comportement d'origine :
     # inscriptions ouvertes jusqu'au signal du lanceur ou jusqu'à ce que ce soit complet.
@@ -115,6 +119,18 @@ class Game:
     async def join_error(self, db: "Database", event: dict, user_id: int) -> str | None:
         """Refus éventuel d'une inscription (par exemple un joueur déjà dans une autre partie)."""
         return None
+
+    def announcement(self, event: dict, participants: list[int]) -> tuple[discord.Embed, discord.ui.View]:
+        """Carte d'annonce de la partie et ses boutons."""
+        return announcement_embed(event, self, participants), announcement_view(event)
+
+    async def on_anytime_action(self, engine: "Engine", interaction: discord.Interaction, event: dict,
+                                action: str, arg: str) -> None:
+        """Clic sur un bouton de `anytime_actions`. Appelé hors verrou, sans état de jeu."""
+        raise NotImplementedError
+
+    async def on_leave(self, engine: "Engine", event: dict, user_id: int) -> None:
+        """Un inscrit vient de se retirer pendant les inscriptions (sous verrou)."""
 
     def places_for(self, requested: int) -> int:
         """Nombre de places réel à partir de l'option « places » de /animation lancer."""
@@ -149,6 +165,9 @@ class Game:
     ) -> None:
         """Clic sur un bouton propre au jeu. Doit toujours répondre à l'interaction."""
         await send_ephemeral(interaction, "Action inconnue.")
+
+    async def on_finished(self, ctx: GameContext, winners: list[int]) -> None:
+        """Appelé une fois, après la publication des résultats."""
 
     async def on_cancel(self, ctx: GameContext) -> None:
         """Annulation : retire les boutons du message de jeu en cours."""

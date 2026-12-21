@@ -10,10 +10,11 @@ from games.price import PriceGame
 from games.quiz import QuizGame
 from games.rebus import RebusGame
 from games.rps import RpsGame
+from games.tenues import TenuesGame
 from games.werewolf import WerewolfGame
 
 GAME_CLASSES: tuple[type[Game], ...] = (QuizGame, PriceGame, MysteryBoxGame, RpsGame, RebusGame, PetitBacGame,
-                                       WerewolfGame)
+                                       WerewolfGame, TenuesGame)
 
 
 def build_registry(data_dir: Path) -> dict[str, Game]:

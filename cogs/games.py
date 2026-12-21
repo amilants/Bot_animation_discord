@@ -14,7 +14,8 @@ from permissions import START_DENIED, can_start, is_organizer
 from ui import STATUS_LABELS, SUNSHINE, brand, send_ephemeral, v2_kwargs
 
 GAME_CHOICES = [
-    app_commands.Choice(name=cls.name, value=cls.key) for cls in GAME_CLASSES if cls.key not in DISABLED_GAMES
+    app_commands.Choice(name=cls.name, value=cls.key) for cls in GAME_CLASSES
+    if cls.key not in DISABLED_GAMES and cls.command == "/animation lancer"  # sinon : commande propre au jeu
 ]
 UPCOMING = (
     "Qui suis-je ?, Dernier survivant, Contrat mystère, Bingo RP, Mallette disparue, "
@@ -89,7 +90,8 @@ class GamesCog(commands.Cog):
                 continue
             embed.add_field(
                 name=f"{game.emoji} {game.name}",
-                value=f"{game.short}\n*{game.describe_config(game.build_config(None))}*",
+                value=f"{game.short}\n*{game.describe_config(game.build_config(None))}*"
+                      + (f"\n`{game.command}`" if game.command != "/animation lancer" else ""),
                 inline=False,
             )
         paused = [g for g in self.bot.engine.games.values() if g.key in DISABLED_GAMES]  # type: ignore[attr-defined]
@@ -184,6 +186,8 @@ class GamesCog(commands.Cog):
         engine = self.bot.engine  # type: ignore[attr-defined]
         if evenement is None:
             open_events = await self.bot.db.list_events(interaction.guild_id, ("registration",))  # type: ignore[attr-defined]
+            if len(open_events) > 1:  # un concours de tenues ne gêne pas l'inscription à l'autre partie
+                open_events = [e for e in open_events if e["game_type"] != "tenues"]
             if not open_events:
                 await send_ephemeral(interaction, "Aucune animation n'a d'inscriptions ouvertes pour le moment.")
                 return

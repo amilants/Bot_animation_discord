@@ -180,6 +180,28 @@ posés sur ton serveur.*
 
 *Lettres, catégories et mots connus sont dans `data/petit_bac.json`.*
 
+### 👗 Concours de tenues
+
+Il se joue dans son **propre salon**, avec ses propres commandes :
+
+| Commande | Qui ? | À quoi ça sert |
+|---|---|---|
+| `/tenues lancer` | animateurs | Heure du vote (22h30 par défaut), thème, salon, durée du vote en heures (12 par défaut, 24 maximum). |
+| `/tenues photos` | tout le monde | Revoir les tenues déjà envoyées. |
+| `/tenues retirer` | animateurs | Retirer la photo d'un membre. |
+
+- **📸 Envoyer ma tenue** : une photo par personne, publiée avec son nom, remplaçable jusqu'au vote.
+- À l'heure choisie (fuseau du serveur), le **vote s'ouvre tout seul**. Si l'heure est déjà passée, c'est
+  pour le lendemain. Il faut au moins **2 tenues**, sinon le concours est annulé.
+- Seuls les **participants** votent : une voix, pas pour soi. **Les votes sont publics.**
+- La tenue la plus choisie gagne ; égalité = victoire partagée. **Ce jeu ne rapporte pas d'XP** et ne
+  compte pas dans le classement.
+- Le **gagnant choisit le thème suivant** avec le bouton **🎨 Choisir le thème** sous les résultats (à égalité :
+  le premier qui propose). `/tenues lancer` le reprend tout seul ; l'option `theme` permet d'en imposer un autre.
+- L'option `salon` n'est utile que la première fois : le bot reprend ensuite le salon du dernier concours.
+- Le bot y a besoin de : voir le salon, envoyer des messages, intégrer des liens, joindre des fichiers,
+  voir les anciens messages.
+
 ---
 
 ## 4. Lancer et gérer une animation

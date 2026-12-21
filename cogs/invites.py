@@ -86,7 +86,8 @@ class InvitesCog(commands.Cog):
         if not first_since_start and not invite_due(config.get("last_invite_at"), now):
             return
         events = await db.list_events(guild_id, ("running",))
-        if events:
+        # Un concours de tenues dure des heures dans son propre salon : il ne bloque pas l'invitation.
+        if any(e["game_type"] != "tenues" or e["channel_id"] == config["channel_id"] for e in events):
             return  # une partie est en cours : on réessaiera plus tard
         channel = self.bot.get_channel(config["channel_id"])
         if channel is None or not hasattr(channel, "permissions_for"):
@@ -102,7 +103,7 @@ class InvitesCog(commands.Cog):
             except discord.HTTPException:
                 pass
 
-        games = [g for g in engine.games.values() if g.key not in DISABLED_GAMES]
+        games = [g for g in engine.games.values() if g.key not in DISABLED_GAMES and g.command == "/animation lancer"]
         message = await channel.send(**v2_kwargs({"embed": build_invite_embed(games)}))
         await db.update_config(guild_id, last_invite_at=now, last_invite_message_id=message.id)
         self._sent_since_start.add(guild_id)
