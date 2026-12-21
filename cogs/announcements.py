@@ -40,7 +40,7 @@ def new_games_embed(games: list) -> discord.Embed:
         value=(
             "Tape **`/animation lancer`** et choisis ton jeu.\n"
             "Pierre-papier-ciseaux : **2 places** pour un duel, **plus de 2** pour un tournoi.\n"
-            "Les inscriptions restent ouvertes **2 minutes**.\n"
+            "La partie démarre quand c'est complet, ou avec le bouton **Démarrer**.\n"
             "Le bouton **Règles** de chaque annonce explique le jeu."
         ),
         inline=False,

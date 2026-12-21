@@ -177,8 +177,9 @@ class PetitBacGame(Game):
     min_duration = 30
     max_duration = 300
     min_players = 2
+    default_places = 4  # option « places » pour en mettre plus ou moins
     max_places = 20
-    registration_seconds = 120
+    registration_seconds = None  # pas de délai : ouvertes jusqu'au « Démarrer » ou à la dernière place
     rounds = 5
     pause_seconds = 5
 

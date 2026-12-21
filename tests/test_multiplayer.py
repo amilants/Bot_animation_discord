@@ -169,14 +169,27 @@ class MultiplayerGameTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Pas assez de joueurs", self.channel.sent[-1].kwargs["embed"].description)
 
         # Aucun inscrit au bout de 2 minutes → annulé.
-        eid = await self.launch("petit_bac", players=())
+        eid = await self.launch("rebus", players=())
         await self.tick(121)
         self.assertEqual((await self.db.get_event(eid))["status"], "cancelled")
+
+        # Pierre-papier-ciseaux et Petit bac : jamais de clôture automatique.
+        for game in ("pierre_papier_ciseaux", "petit_bac"):
+            eid = await self.launch(game, players=(1,))
+            await self.tick(24 * 3600)
+            self.assertEqual((await self.db.get_event(eid))["status"], "registration")
 
         # Le Quiz garde son comportement d'origine : pas de clôture automatique.
         eid = await self.launch("quiz", players=(1,))
         await self.tick(3600)
         self.assertEqual((await self.db.get_event(eid))["status"], "registration")
+
+        # Petit bac : 4 places par défaut, démarrage à la quatrième.
+        eid = await self.launch("petit_bac", players=(1, 2, 3))
+        self.assertEqual((await self.db.get_event(eid))["status"], "registration")
+        await self.engine.handle_component(self.inter(4), eid, "join", "")
+        event = await self.db.get_event(eid)
+        self.assertEqual((event["max_players"], event["status"]), (4, "running"))
 
     # -------------------------------------------------- pierre-papier-ciseaux
     async def choose(self, eid: int, uid: int, letter: str) -> FakeInteraction:
@@ -411,7 +424,7 @@ class MultiplayerGameTests(unittest.IsolatedAsyncioTestCase):
             await self.tick()
         self.assertEqual((await self.db.get_event(eid))["status"], "finished")
 
-        eid = await self.launch("petit_bac", players=range(100, 120))
+        eid = await self.launch("petit_bac", players=range(100, 120), places=20)
         st = await self.state(eid)
         for uid in range(100, 120):
             await self.fill(eid, uid, [f"{st['letter']}inconnu{uid}{i} " + "x" * 60 for i in range(5)])

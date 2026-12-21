@@ -122,7 +122,10 @@ le même dans une partie), chacun avec une illustration. Ils sont dans `data/pri
 
 *Les gages et les lots de consolation sont dans `data/mystery_box.json`.*
 
-> **Pour les trois jeux suivants**, les inscriptions restent ouvertes **2 minutes**. Il faut au moins
+> **Pierre-papier-ciseaux et Petit bac** : inscriptions **sans limite de temps**, jusqu'à ce que ce soit
+> complet ou au signal **🚀 Démarrer** (2 joueurs minimum).
+>
+> **Rébus** : les inscriptions restent ouvertes **2 minutes**. Il faut au moins
 > **2 joueurs** : sinon, la partie est annulée automatiquement. La partie démarre dès que c'est complet,
 > à la fin des 2 minutes, ou plus tôt avec **🚀 Démarrer**. Seuls les joueurs qui ont réellement joué
 > gagnent l'XP de participation.
@@ -159,6 +162,7 @@ posés sur ton serveur.*
 
 ### 📝 Petit bac
 
+- **4 joueurs** par défaut : la partie démarre au quatrième. L'option `places` permet d'aller de 2 à 20.
 - **5 manches**, **90 secondes** chacune. Une **lettre** commune (jamais deux fois la même dans une
   partie) et **5 catégories** (prénom, animal, ville, métier…).
 - **📝 Remplir mes réponses** ouvre ta grille privée. Tu peux la rouvrir et la modifier jusqu'à la fin du
