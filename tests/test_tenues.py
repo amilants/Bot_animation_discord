@@ -299,28 +299,46 @@ class TenuesTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Seul le gagnant", (await self.click(eid, 1, "tenue_theme")).last)
         (await self.click(eid, 2, "tenue_theme")).response.modal.to_dict()
 
-        cog, lancer = TenuesCog(self.bot), TenuesCog.lancer.callback
         early = self.inter(9, admin=True)
-        await lancer(cog, early, "22h30")
+        await TenuesCog.lancer.callback(TenuesCog(self.bot), early, "22h30")
         self.assertIn("Aucun thème", early.last)
         self.assertIn("Seul le gagnant", (await self.pick(eid, 1, "Pirates")).last)
-        self.assertIn("noté", (await self.pick(eid, 2, "Pirates", card.id)).last)
-        await self.pick(eid, 2, " Années   80 ", card.id)
+        self.assertIn("lancé", (await self.pick(eid, 2, " Années   80 ", card.id)).last)
         self.assertIn("Années 80", self.card(card).description)
+        self.assertIsNone(card.edits[-1]["view"])  # plus de bouton : le concours suivant est ouvert
+        event = await self.game.latest(self.db, GUILD, ("registration",))
+        self.assertEqual(event["config"]["theme"], "Années 80")
+        self.assertEqual(event["config"]["duration"], 600)  # mêmes réglages que le précédent
+        self.assertEqual(event["channel_id"], 7)
+        self.assertGreater(event["next_deadline"], self.clock())
+        self.assertIn("déjà lancé", (await self.pick(eid, 2, "Autre")).last)
+        self.assertIn("publiée", (await self.send_photo(event["id"], 1)).last)  # on peut envoyer sa tenue
 
-        for _ in range(2):  # un concours annulé ne consomme pas le thème
-            launched = self.inter(9, admin=True)
-            await lancer(cog, launched, "22h30")
-            event = await self.game.latest(self.db, GUILD, ("registration",))
-            self.assertEqual(event["config"]["theme"], "Années 80")
-            self.assertIn("déjà lancé", (await self.pick(eid, 2, "Autre")).last)
-            await self.engine.cancel(event["id"], actor_id=9, reason="test")
+        # Un concours annulé ne consomme pas le thème : l'animateur peut relancer sans le préciser.
+        await self.engine.cancel(event["id"], actor_id=9, reason="test")
+        cog, lancer = TenuesCog(self.bot), TenuesCog.lancer.callback
+        await lancer(cog, self.inter(9, admin=True), "22h30")
+        event = await self.game.latest(self.db, GUILD, ("registration",))
+        self.assertEqual(event["config"]["theme"], "Années 80")
 
     async def test_tied_winners_first_choice(self):
         eid = await self.finish({1: 2, 2: 1})
         await self.pick(eid, 1, "Plage")
-        self.assertIn("déjà choisi", (await self.pick(eid, 2, "Ski")).last)
-        self.assertEqual(await self.game.next_theme(self.db, GUILD), "Plage")
+        self.assertIn("déjà lancé", (await self.pick(eid, 2, "Ski")).last)
+        event = await self.game.latest(self.db, GUILD, ("registration",))
+        self.assertEqual(event["config"]["theme"], "Plage")
+
+    async def test_restart_relaunches_with_chosen_theme(self):
+        eid = await self.finish({1: 2, 3: 2})
+        # Thème noté sans concours ouvert (choisi avant la mise à jour, ou relance impossible).
+        await self.db.replace_submission(eid, 2, 1, "Pirates", self.clock())
+        self.engine = self.bot.engine = Engine(self.bot, self.db, build_registry(DATA_DIR), clock=self.clock)
+        self.game = self.engine.games["tenues"]
+        launched = await self.game.resume_pending(self.engine, GUILD)
+        self.assertEqual(launched["config"]["theme"], "Pirates")
+        self.assertIsNone(await self.game.resume_pending(self.engine, GUILD))  # pas de doublon
+        await self.engine.cancel(launched["id"], actor_id=9, reason="test")
+        self.assertIsNone(await self.game.resume_pending(self.engine, GUILD))  # annulé par un animateur : rien
 
     async def test_commands(self):
         cog = TenuesCog(self.bot)

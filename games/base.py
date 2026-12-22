@@ -108,6 +108,8 @@ class Game:
     default_places = 0  # places si le lanceur n'en indique pas (0 = illimité)
     max_places = 0  # plafond de places (0 = aucun)
     registration_seconds: int | None = None  # durée des inscriptions ; None = jusqu'au signal
+    # Sans durée d'inscription : la partie est annulée si elle n'a pas démarré dans ce délai (None = jamais).
+    registration_timeout: int | None = 60 * 60
 
     def __init__(self, data_dir: Path) -> None:
         self.data_dir = data_dir
@@ -131,6 +133,12 @@ class Game:
 
     async def on_leave(self, engine: "Engine", event: dict, user_id: int) -> None:
         """Un inscrit vient de se retirer pendant les inscriptions (sous verrou)."""
+
+    def cancel_deadline(self, event: dict) -> float | None:
+        """Heure d'annulation automatique d'une partie qui n'a toujours pas démarré."""
+        if self.registration_seconds or not self.registration_timeout:
+            return None
+        return event["created_at"] + self.registration_timeout
 
     def places_for(self, requested: int) -> int:
         """Nombre de places réel à partir de l'option « places » de /animation lancer."""

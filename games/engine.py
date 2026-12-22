@@ -132,8 +132,9 @@ class Engine:
         guild_config = await self.db.get_config(guild_id)
         now = self.clock()
         # Sans durée d'inscription propre au jeu : ouvertes jusqu'au signal de l'animateur.
-        if registration_deadline is None and game.registration_seconds:
-            registration_deadline = now + game.registration_seconds
+        if registration_deadline is None:
+            delay = game.registration_seconds or game.registration_timeout
+            registration_deadline = now + delay if delay else None
         event_id = await self.db.create_event(
             guild_id=guild_id,
             channel_id=channel.id,
@@ -182,7 +183,7 @@ class Engine:
                     self._failures.pop(event_id, None)
                     await self.cancel(event_id, actor_id=None, reason="Erreur technique répétée.")
 
-    async def advance(self, event_id: int, *, force: bool = False) -> None:
+    async def advance(self, event_id: int, *, force: bool = False, starting: bool = False) -> None:
         async with self._locks[event_id]:
             event = await self.db.get_event(event_id)
             if event is None or event["status"] not in ACTIVE_STATUSES:
@@ -192,6 +193,12 @@ class Engine:
             if not force and (deadline is None or deadline > now):
                 return  # déjà traité par un autre appel
             if event["status"] == "registration":
+                game = self.games.get(event["game_type"])
+                expires = game.cancel_deadline(event) if game else None
+                if not starting and expires is not None and now >= expires:
+                    await self._cancel_locked(event, actor_id=None,
+                                              reason="La partie n'a pas démarré à temps : annulation automatique.")
+                    return
                 await self._start(event, now)
             else:
                 await self._step(event, now)
@@ -211,7 +218,7 @@ class Engine:
             return "not_enough" if event and event["status"] == "registration" else None
         if not await self.db.set_registration_deadline(event_id, self.clock()):
             return None
-        await self.advance(event_id)
+        await self.advance(event_id, starting=True)
         event = await self.db.get_event(event_id)
         return event["status"] if event else None
 

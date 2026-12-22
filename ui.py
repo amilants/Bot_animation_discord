@@ -347,7 +347,9 @@ def announcement_embed(event: dict, game: Any, participants: list[int]) -> disco
             if max_players else "Au signal du lanceur de l'animation."
         )
         if event.get("next_deadline"):
-            start += f"\nClôture des inscriptions **{discord_ts(event['next_deadline'], 'R')}**"
+            when = discord_ts(event["next_deadline"], "R")
+            start += (f"\nSans départ, annulation automatique **{when}**" if game.cancel_deadline(event)
+                      else f"\nClôture des inscriptions **{when}**")
         embed.add_field(name="Départ", value=start, inline=False)
     if participants:
         embed.add_field(name="Joueurs inscrits", value=mention_list(participants)[:1024], inline=False)

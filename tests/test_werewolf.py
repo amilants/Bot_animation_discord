@@ -623,13 +623,12 @@ class WerewolfGameTests(unittest.IsolatedAsyncioTestCase):
         restored = {k.id: v.pair() for k, v in self.channel.overwrites.items()}
         self.assertEqual(restored, self.channel.original)  # permissions d'origine rétablies
 
-    async def test_registration_has_no_timer(self):
+    async def test_registration_open_one_hour(self):
         event = await self.engine.create_event(guild_id=GUILD, channel=self.channel, created_by=9,
                                                game_key="loup_garou", max_players=0, reward_amount=0, duration=None)
-        self.assertIsNone((await self.db.get_event(event["id"]))["next_deadline"])
         for uid in range(1, 6):
             await self.engine.handle_component(self.inter(uid), event["id"], "join", "")
-        self.clock.advance(3600)
+        self.clock.advance(3599)
         await self.engine.tick()
         self.assertEqual((await self.db.get_event(event["id"]))["status"], "registration")  # rien n'est annulé
         self.assertEqual(await self.engine.start_now(event["id"]), "not_enough")  # 5 joueurs : on attend

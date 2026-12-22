@@ -122,8 +122,8 @@ le même dans une partie), chacun avec une illustration. Ils sont dans `data/pri
 
 *Les gages et les lots de consolation sont dans `data/mystery_box.json`.*
 
-> **Pierre-papier-ciseaux et Petit bac** : inscriptions **sans limite de temps**, jusqu'à ce que ce soit
-> complet ou au signal **🚀 Démarrer** (2 joueurs minimum).
+> **Pierre-papier-ciseaux et Petit bac** : la partie démarre dès que c'est complet, ou au
+> signal **🚀 Démarrer** (2 joueurs minimum).
 >
 > **Rébus** : les inscriptions restent ouvertes **2 minutes**. Il faut au moins
 > **2 joueurs** : sinon, la partie est annulée automatiquement. La partie démarre dès que c'est complet,
@@ -202,7 +202,9 @@ Il se joue dans son **propre salon**, avec ses propres commandes :
 - La tenue la plus choisie gagne ; égalité = victoire partagée. **Ce jeu ne rapporte pas d'XP** et ne
   compte pas dans le classement.
 - Le **gagnant choisit le thème suivant** avec le bouton **🎨 Choisir le thème** sous les résultats (à égalité :
-  le premier qui propose). `/tenues lancer` le reprend tout seul ; l'option `theme` permet d'en imposer un autre.
+  le premier qui propose). **Le concours suivant s'ouvre aussitôt** sur ce thème, dans le même salon, avec la
+  même heure de vote et la même durée. Sans gagnant (aucun vote) ou si ce concours est annulé, relance avec
+  `/tenues lancer` : il reprend le thème choisi ; l'option `theme` permet d'en imposer un autre.
 - L'option `salon` n'est utile que la première fois : le bot reprend ensuite le salon du dernier concours.
 - Le bot y a besoin de : voir le salon, envoyer des messages, intégrer des liens, joindre des fichiers,
   voir les anciens messages.
@@ -234,7 +236,8 @@ Il se joue dans son **propre salon**, avec ses propres commandes :
 **Exemple** : `/animation lancer jeu: Juste prix places: 20 recompense: 5000`
 → 20 joueurs maximum, 5 000 pour le gagnant.
 
-Les inscriptions **restent ouvertes sans limite de temps**. La partie commence :
+Une partie qui n'a pas démarré au bout d'**1 heure est annulée automatiquement** (sauf le concours de tenues,
+qui attend l'heure du vote). Elle commence :
 - **automatiquement dès que toutes les places sont prises** (si tu as fixé un nombre de `places`) ;
 - ou quand tu cliques sur le bouton **🚀 Démarrer** de l'annonce, même si toutes les
   places ne sont pas prises. Seuls toi (qui as lancé l'animation) et les organisateurs peuvent l'utiliser.

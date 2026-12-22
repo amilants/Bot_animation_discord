@@ -85,7 +85,7 @@ class RpsGame(Game):
     min_players = 2
     default_places = 2
     max_places = 32
-    registration_seconds = None  # pas de délai : ouvertes jusqu'au « Démarrer » ou à la dernière place
+    registration_seconds = None  # départ au « Démarrer » ou quand c'est complet
     best_of = 3
     max_manches = 15
 

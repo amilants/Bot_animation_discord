@@ -173,16 +173,21 @@ class MultiplayerGameTests(unittest.IsolatedAsyncioTestCase):
         await self.tick(121)
         self.assertEqual((await self.db.get_event(eid))["status"], "cancelled")
 
-        # Pierre-papier-ciseaux et Petit bac : jamais de clôture automatique.
-        for game in ("pierre_papier_ciseaux", "petit_bac"):
-            eid = await self.launch(game, players=(1,))
-            await self.tick(24 * 3600)
-            self.assertEqual((await self.db.get_event(eid))["status"], "registration")
+        # Les autres jeux : ouverts pendant 1 h, puis annulés s'ils n'ont pas démarré (même avec assez d'inscrits).
+        for game, players, places in (("pierre_papier_ciseaux", (1, 2), 8), ("petit_bac", (1, 2), 0),
+                                      ("quiz", (1,), 0), ("loup_garou", (), 0)):
+            eid = await self.launch(game, players=players, places=places)
+            await self.tick(3599)
+            self.assertEqual((await self.db.get_event(eid))["status"], "registration", game)
+            await self.tick(1)
+            self.assertEqual((await self.db.get_event(eid))["status"], "cancelled", game)
+            self.assertIn("annulation automatique", self.channel.sent[-1].kwargs["embed"].description)
 
-        # Le Quiz garde son comportement d'origine : pas de clôture automatique.
+        # Démarrée avant la fin du délai : la partie n'est pas annulée.
         eid = await self.launch("quiz", players=(1,))
-        await self.tick(3600)
-        self.assertEqual((await self.db.get_event(eid))["status"], "registration")
+        await self.tick(3599)
+        self.clock.advance(1)
+        self.assertEqual(await self.engine.start_now(eid), "running")
 
         # Petit bac : 4 places par défaut, démarrage à la quatrième.
         eid = await self.launch("petit_bac", players=(1, 2, 3))

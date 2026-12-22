@@ -289,7 +289,7 @@ class WerewolfGame(Game):
     max_duration = 600
     min_players = 6
     max_places = 20
-    registration_seconds = None  # pas de délai : inscriptions ouvertes jusqu'au « Démarrer » ou à 20 joueurs
+    registration_seconds = None  # départ au « Démarrer » ou quand c'est complet
 
     def build_config(self, duration: int | None) -> dict:
         return {"duration": self.clamp_duration(duration)}

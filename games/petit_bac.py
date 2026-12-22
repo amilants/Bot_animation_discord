@@ -179,7 +179,7 @@ class PetitBacGame(Game):
     min_players = 2
     default_places = 4  # option « places » pour en mettre plus ou moins
     max_places = 20
-    registration_seconds = None  # pas de délai : ouvertes jusqu'au « Démarrer » ou à la dernière place
+    registration_seconds = None  # départ au « Démarrer » ou quand c'est complet
     rounds = 5
     pause_seconds = 5
 

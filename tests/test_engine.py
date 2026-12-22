@@ -72,8 +72,8 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_quiz_full_game(self):
         eid = await self.launch("quiz")
-        # Sans signal de l'animateur, les inscriptions restent ouvertes indéfiniment.
-        self.clock.advance(24 * 3600)
+        # Sans signal de l'animateur, les inscriptions restent ouvertes (1 h au plus).
+        self.clock.advance(3599)
         await self.engine.tick()
         self.assertEqual((await self.db.get_event(eid))["status"], "registration")
 

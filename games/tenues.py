@@ -177,6 +177,7 @@ class TenuesGame(Game):
     color = SUNSET
     command = "/tenues lancer"
     gives_xp = False
+    registration_timeout = None  # les envois durent jusqu'à l'heure du vote
     short = "Envoie la photo de ta tenue, puis vote pour ta préférée."
     rules = (
         "**1.** Clique sur **Envoyer ma tenue** et choisis ta photo : elle est publiée avec ton nom, et un message si tu veux.\n"
@@ -184,7 +185,7 @@ class TenuesGame(Game):
         "**3.** À l'heure annoncée, le vote s'ouvre tout seul, pour tout le monde, même sans avoir participé.\n"
         "**4.** Une voix chacun, pas pour soi-même, modifiable jusqu'à la fin. **Les votes sont publics.**\n"
         "**5.** La tenue la plus choisie gagne ; en cas d'égalité, la victoire est partagée.\n"
-        "**6.** Le gagnant choisit le thème du concours suivant (à égalité : le premier qui le propose)."
+        "**6.** Le gagnant choisit le thème du concours suivant, qui s'ouvre aussitôt (à égalité : le premier qui le propose)."
     )
     min_players = 2
     default_places = MAX_PLAYERS
@@ -535,7 +536,15 @@ class TenuesGame(Game):
         return rows[0]["answer"] if rows else None
 
     def _theme_card(self, event_id: int, winners: list[int], theme: str | None = None,
-                    author: int | None = None) -> tuple[discord.Embed, discord.ui.View]:
+                    author: int | None = None, launched: dict | None = None
+                    ) -> tuple[discord.Embed, discord.ui.View | None]:
+        if theme and launched:
+            text = (f"**{discord.utils.escape_markdown(theme)}**\nChoisi par <@{author}>.\n\n"
+                    f"📸 Le concours **#{launched['id']}** est ouvert : envoyez vos tenues avec le bouton de son annonce ! "
+                    f"Vote {discord_ts(launched['config']['vote_at'], 'f')}.")
+            embed = discord.Embed(title="🎨 Nouveau concours", description=text, color=SUCCESS)
+            brand(embed, self.name)
+            return embed, None
         if theme:
             text = f"**{discord.utils.escape_markdown(theme)}**\nChoisi par <@{author}>, modifiable jusqu'au prochain concours."
         else:
@@ -581,10 +590,53 @@ class TenuesGame(Game):
                 await send_ephemeral(interaction, error)
                 return
             await engine.db.replace_submission(event_id, interaction.user.id, THEME_ROUND, theme, engine.clock())
+            launched = await self.relaunch(engine, event, theme)
             if message_id:
-                embed, view = self._theme_card(event_id, [], theme, interaction.user.id)
+                embed, view = self._theme_card(event_id, [], theme, interaction.user.id, launched)
                 await engine.context(event).edit_message(message_id, embed=embed, view=view)
-        await send_ephemeral(interaction, "🎨 C'est noté ! Ton thème sera utilisé au prochain concours.")
+        if launched:
+            await send_ephemeral(interaction, f"🎨 C'est noté ! Le concours **#{launched['id']}** sur ce thème est lancé.")
+        else:
+            await send_ephemeral(interaction, "🎨 C'est noté ! Ton thème sera utilisé au prochain concours.")
+
+    async def resume_pending(self, engine: "Engine", guild_id: int) -> dict | None:
+        """Au démarrage : thème choisi mais aucun concours ouvert depuis → le concours suivant est lancé.
+
+        Rien n'est relancé si le dernier concours a été annulé par un animateur."""
+        last = await self.latest(engine.db, guild_id, ("registration", "running", "finished", "cancelled"))
+        if last is None or last["status"] != "finished":
+            return None
+        rows = await engine.db.submissions(last["id"], THEME_ROUND)
+        if not rows:
+            return None
+        async with engine.event_lock(last["id"]):
+            launched = await self.relaunch(engine, last, rows[0]["answer"])
+        if launched:
+            log.info("Concours de tenues #%s relancé au démarrage, thème : %s", launched["id"], rows[0]["answer"])
+        return launched
+
+    async def relaunch(self, engine: "Engine", previous: dict, theme: str) -> dict | None:
+        """Ouvre le concours suivant dès que le thème est choisi : même salon, même heure de vote, même durée."""
+        if await self.launch_error(engine.db, previous["guild_id"], previous["channel_id"]):
+            return None
+        config = await engine.db.get_config(previous["guild_id"])
+        zone = get_zone(config["timezone"])
+        old_vote = previous["config"].get("vote_at")
+        hour, minute = parse_hour(DEFAULT_VOTE_HOUR)  # type: ignore[misc]
+        if old_vote:
+            local = datetime.fromtimestamp(old_vote, zone)
+            hour, minute = local.hour, local.minute
+        vote_at = next_occurrence(hour, minute, config["timezone"], engine.clock())
+        try:
+            channel = await engine.get_channel(previous["channel_id"])
+            return await engine.create_event(
+                guild_id=previous["guild_id"], channel=channel, created_by=previous["created_by"], game_key=self.key,
+                max_players=0, reward_amount=0,
+                duration=previous["config"].get("duration", self.default_duration), registration_deadline=vote_at,
+                extra_config={"theme": discord.utils.escape_markdown(theme), "vote_at": vote_at})
+        except discord.HTTPException as exc:
+            log.warning("Concours suivant non lancé (après l'animation #%s) : %s", previous["id"], exc)
+            return None
 
     async def _show_winner(self, ctx: GameContext, entry: dict) -> None:
         """Republie la photo gagnante au-dessus des résultats ; en cas d'échec, le concours se termine quand même."""

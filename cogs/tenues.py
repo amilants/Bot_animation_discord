@@ -1,6 +1,7 @@
 """Commandes /tenues : lancer un concours, revoir les photos, retirer une photo."""
 from __future__ import annotations
 
+import logging
 from typing import Optional
 
 import discord
@@ -12,6 +13,7 @@ from permissions import is_organizer
 from ui import send_ephemeral
 from utils import discord_ts
 
+log = logging.getLogger(__name__)
 DENIED = "⛔ Réservé aux animateurs (rôle organisateur ou permission « Gérer le serveur »)."
 VISIBLE = ("registration", "running", "finished")
 NEEDED = {
@@ -28,6 +30,19 @@ class TenuesCog(commands.Cog):
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
+        self._resumed = False
+
+    @commands.Cog.listener()
+    async def on_ready(self) -> None:
+        """Après un redémarrage, relance le concours dont le gagnant a déjà choisi le thème."""
+        if self._resumed:
+            return
+        self._resumed = True
+        for guild in self.bot.guilds:
+            try:
+                await self.game.resume_pending(self.bot.engine, guild.id)  # type: ignore[attr-defined]
+            except Exception:
+                log.exception("Relance du concours de tenues impossible sur le serveur %s", guild.id)
 
     @property
     def game(self) -> TenuesGame:
