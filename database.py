@@ -144,6 +144,19 @@ MIGRATIONS: list[str] = [
         PRIMARY KEY (guild_id, game_type, content_id)
     );
     """,
+    # v4 — Petit bac : décisions des organisateurs retenues pour les parties suivantes
+    """
+    CREATE TABLE bac_words (
+        guild_id   INTEGER NOT NULL,
+        category   TEXT NOT NULL,
+        word_key   TEXT NOT NULL,
+        text       TEXT NOT NULL,
+        accepted   INTEGER NOT NULL,
+        decided_by INTEGER,
+        decided_at REAL NOT NULL,
+        PRIMARY KEY (guild_id, category, word_key)
+    );
+    """,
 ]
 
 Params = Sequence[Any]
@@ -520,6 +533,35 @@ class Database:
                     "ON CONFLICT (guild_id, game_type, content_id) DO UPDATE SET last_used = excluded.last_used",
                     (guild_id, game_type, content_id, now),
                 )
+
+    # ------------------------------------------------------ mots du petit bac
+    async def bac_memory(self, guild_id: int) -> dict[tuple[str, str], bool]:
+        """(catégorie, mot normalisé) → accepté ou refusé par un organisateur."""
+        rows = await self.fetchall(
+            "SELECT category, word_key, accepted FROM bac_words WHERE guild_id = ?", (guild_id,))
+        return {(r["category"], r["word_key"]): bool(r["accepted"]) for r in rows}
+
+    async def remember_bac_word(self, guild_id: int, category: str, key: str, text: str, accepted: bool,
+                                user_id: int | None, now: float) -> None:
+        await self.execute(
+            "INSERT INTO bac_words (guild_id, category, word_key, text, accepted, decided_by, decided_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (guild_id, category, word_key) DO UPDATE SET "
+            "text = excluded.text, accepted = excluded.accepted, decided_by = excluded.decided_by, "
+            "decided_at = excluded.decided_at",
+            (guild_id, category, key, text, int(accepted), user_id, now))
+
+    async def forget_bac_word(self, guild_id: int, category: str, key: str) -> bool:
+        result = await self.execute(
+            "DELETE FROM bac_words WHERE guild_id = ? AND category = ? AND word_key = ?", (guild_id, category, key))
+        return result.rowcount > 0
+
+    async def bac_words(self, guild_id: int, category: str | None = None) -> list[dict]:
+        sql = "SELECT category, word_key, text, accepted FROM bac_words WHERE guild_id = ?"
+        params: list[Any] = [guild_id]
+        if category:
+            sql += " AND category = ?"
+            params.append(category)
+        return await self.fetchall(sql + " ORDER BY category, word_key", params)
 
     async def count_participants(self, event_id: int) -> int:
         row = await self.fetchone("SELECT COUNT(*) AS n FROM participants WHERE event_id = ?", (event_id,))

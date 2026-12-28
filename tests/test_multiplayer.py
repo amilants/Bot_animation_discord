@@ -402,6 +402,54 @@ class MultiplayerGameTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(st["scores"], {"1": 0, "2": 0})
         self.assertEqual(st["details"]["0"][0]["status"], "refused")
 
+    async def test_petit_bac_remembers_staff_decisions(self):
+        from cogs.petit_bac import PetitBacCog
+        game = self.engine.games["petit_bac"]
+        decisions = {}
+        for accept in ("y", "n"):  # partie 1 : mot accepté ; partie 2 : un autre mot refusé
+            eid = await self.launch("petit_bac", players=(1, 2))
+            await self.engine.start_now(eid)
+            st = await self.state(eid)
+            word = f"{st['letter']}zorglub{accept}"
+            decisions[accept] = (st["cats"][0], word)
+            await self.fill(eid, 1, [word, "", "", "", ""])
+            await self.tick(91)
+            await self.engine.handle_component(self.inter(9, admin=True), eid, "bac_vote", f"0-0-{accept}")
+            await self.engine.cancel(eid, actor_id=9, reason="test")
+
+        # Partie suivante : mêmes mots (même catégorie), reconnus sans vote.
+        eid = await self.launch("petit_bac", players=(1, 2))
+        await self.engine.start_now(eid)
+        st = await self.state(eid)
+        ctx = self.engine.context(await self.db.get_event(eid))
+        memory = await self.db.bac_memory(GUILD)
+        for accept, expected in (("y", ("known", True)), ("n", ("refused", False))):
+            cat_id, word = decisions[accept]
+            ctx.state["cats"], ctx.state["letter"] = [cat_id], word[0].upper()
+            ctx.state["grids"] = {str(st["round"]): {uid: [f" {word.upper()} "] for uid in st["scores"]}}
+            entry = game._evaluate(ctx, memory)[0]
+            self.assertEqual((entry["status"], entry["valid"]), expected)
+
+        # Commandes : liste et oubli, réservées aux animateurs.
+        cog = PetitBacCog(self.bot)
+        refused = self.inter(1)
+        await PetitBacCog.mots.callback(cog, refused)
+        self.assertIn("Réservé", refused.last)
+        listing = self.inter(9, admin=True)
+        await PetitBacCog.mots.callback(cog, listing)
+        self.assertIn("✅", listing.last)
+        self.assertIn("❌", listing.last)
+        cat_id, word = decisions["y"]
+        forget = self.inter(9, admin=True)
+        await PetitBacCog.oublier.callback(cog, forget, cat_id, word.upper())
+        self.assertIn("oublié", forget.last)
+        self.assertNotIn((cat_id, game.word_key(cat_id, word)), await self.db.bac_memory(GUILD))
+        again = self.inter(9, admin=True)
+        await PetitBacCog.oublier.callback(cog, again, cat_id, word)
+        self.assertIn("n'est pas retenu", again.last)
+        choices = await cog._categories(self.inter(9), "ani")
+        self.assertEqual([c.value for c in choices], ["animal"])
+
     async def test_petit_bac_unverified_answer(self):
         eid = await self.launch("petit_bac", players=(1, 2, 3))
         await self.engine.start_now(eid)

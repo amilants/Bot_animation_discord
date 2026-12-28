@@ -168,7 +168,8 @@ class PetitBacGame(Game):
         "ou à la fin du chrono.\n"
         "• Chaque réponse doit commencer par la lettre (accents et majuscules ne comptent pas).\n"
         "• Une réponse inconnue du bot est soumise au **vote anonyme** des autres joueurs, "
-        "puis aux organisateurs si le vote ne tranche pas.\n"
+        "puis aux organisateurs si le vote ne tranche pas. **Les décisions des organisateurs sont retenues** "
+        "pour les parties suivantes.\n"
         f"• Points : réponse valide **unique {POINTS_UNIQUE}**, donnée par plusieurs joueurs "
         f"**{POINTS_SHARED}** chacun, invalide ou vide **0**.\n"
         "• Victoire : le plus de points sur les 5 manches. Égalité : victoire partagée."
@@ -200,6 +201,10 @@ class PetitBacGame(Game):
         return f"{config.get('rounds', self.rounds)} manches · {config['duration']} s par grille"
 
     # ------------------------------------------------------------ outils
+    def word_key(self, category_id: str, text: str) -> str:
+        """Forme sous laquelle un mot est retenu (accents, majuscules et espaces ignorés)."""
+        return self.by_id[category_id].key(text)
+
     def _cats(self, ctx: GameContext) -> list[Category]:
         return [self.by_id[cid] for cid in ctx.state["cats"]]
 
@@ -317,8 +322,11 @@ class PetitBacGame(Game):
         )
 
     # ------------------------------------------------------------ correction
-    def _evaluate(self, ctx: GameContext) -> list[dict]:
-        """Une entrée par case de chaque joueur ; « valid » vaut None si la réponse est à valider."""
+    def _evaluate(self, ctx: GameContext, memory: dict[tuple[str, str], bool] | None = None) -> list[dict]:
+        """Une entrée par case de chaque joueur ; « valid » vaut None si la réponse est à valider.
+
+        `memory` : décisions déjà prises par les organisateurs de ce serveur, (catégorie, mot) → accepté."""
+        memory = memory or {}
         rnd = str(ctx.state["round"])
         letter = ctx.state["letter"]
         entries = []
@@ -334,6 +342,9 @@ class PetitBacGame(Game):
                 elif key in cat.aliases:
                     key = cat.aliases[key]
                     status, valid = "known", True
+                elif (cat.id, key) in memory:
+                    valid = memory[(cat.id, key)]
+                    status = "known" if valid else "refused"
                 else:
                     status, valid = "pending", None
                 entries.append({"uid": uid, "cat": cat.id, "col": i, "text": text, "key": key,
@@ -343,7 +354,7 @@ class PetitBacGame(Game):
     async def _close_fill(self, ctx: GameContext) -> GameResult | None:
         rnd = str(ctx.state["round"])
         await ctx.edit_message(ctx.state["message_id"], view=None)
-        entries = self._evaluate(ctx)
+        entries = self._evaluate(ctx, await ctx.db.bac_memory(int(ctx.event["guild_id"])))
         ctx.state["entries"] = entries
         # Réponses à valider : une seule fois par (catégorie, réponse), toutes les auteurs regroupés.
         items: dict[tuple[str, str], dict] = {}
@@ -445,6 +456,8 @@ class PetitBacGame(Game):
             await ctx.db.audit(int(ctx.event["guild_id"]), uid, "petit_bac.decision", json.dumps(
                 {"event_id": ctx.event_id, "round": rnd, "category": item["cat"], "answer": item["text"],
                  "accepted": accept}, ensure_ascii=False), ctx.now)
+            await ctx.db.remember_bac_word(int(ctx.event["guild_id"]), item["cat"], item["key"], item["text"],
+                                           accept, uid, ctx.now)
             await send_ephemeral(interaction, f"🛡️ Décision enregistrée : réponse n°{idx + 1} "
                                               f"{'acceptée' if accept else 'refusée'}.")
             if all(it["decision"] is not None for it in review):

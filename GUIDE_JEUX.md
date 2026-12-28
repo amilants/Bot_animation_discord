@@ -178,6 +178,11 @@ posés sur ton serveur.*
   3. Sans décision : réponse **« non vérifiée »**, 0 point.
 
   À deux joueurs, on passe directement à la décision des organisateurs.
+- **Mémoire des mots** : une décision d'organisateur est **retenue pour ce serveur**. Un mot accepté
+  est ensuite reconnu tout seul dans cette catégorie, un mot refusé est refusé d'office. Les votes des
+  joueurs, eux, ne sont pas retenus.
+  - `/petitbac mots` (animateurs) : voir les mots acceptés ✅ et refusés ❌, par catégorie.
+  - `/petitbac oublier` (animateurs) : oublier un mot retenu par erreur ; il repassera au vote.
 - **Points** : réponse valable **unique 10**, donnée par plusieurs joueurs **5** chacun,
   invalide ou vide **0**.
 - Le plus de points sur les 5 manches gagne ; égalité = victoire partagée.
@@ -408,7 +413,8 @@ Fais relire les rébus ambigus avant de les activer.
 
 **Petit bac** (`data/petit_bac.json`) : ajoute des mots dans la liste `words` d'une catégorie pour
 qu'ils soient acceptés d'office. Les variantes d'un même mot se séparent par `|`
-(`"Pays-Bas|Hollande"`). Les lettres possibles sont dans `letters`.
+(`"Pays-Bas|Hollande"`). Les lettres possibles sont dans `letters`. Les mots tranchés par les
+animateurs pendant les parties sont retenus dans la base de données (voir `/petitbac mots`).
 
 Pour changer le barème d'XP (10 / 50) ou la fréquence des sauvegardes, modifie les valeurs en haut de `config.py`.
 
